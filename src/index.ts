@@ -36,6 +36,7 @@ export {
 } from './indexState.ts';
 export type { MainThread } from './mainThread.ts';
 export { createMemoryStore } from './memoryStore.ts';
+export type { FileRule, PathClass, PathPart, PathPattern } from './pathPattern.ts';
 export { type IndexEvent, type IndexEventKind, LOG_CAPACITY, type LogEntry, type LogEntryOf } from './runtime.log.ts';
 export type {
   BackfillOptions,
@@ -55,5 +56,5 @@ export type {
 export { TAB_PROTOCOL } from './runtime.types.ts';
 export { deleteSavedIndex } from './savedIndex.layout.ts';
 export { STORE_GENERATION, storeName, storeNames } from './store.helpers.ts';
-export type { IndexStore, MarkVerdict, Visit } from './store.types.ts';
+export type { IndexStore, MarkVerdict, StoreOptions, Visit } from './store.types.ts';
 export type { IndexerTransport, IndexFileLock, IndexFiles, ResolvedHomeserver } from './transport.types.ts';

@@ -6,6 +6,7 @@ import { isHistory } from './history.ts';
 import { IndexerError, InvalidIndexInputError } from './indexer.errors.ts';
 import type { Coverage, Cursor, Entry, MergedRuns, Range, RecordEntry, Run } from './indexer.types.ts';
 import { replaces, sameEvent } from './merge.ts';
+import { matchesPath, type PathPattern } from './pathPattern.ts';
 import { assertValidRun, comparePaths } from './run.ts';
 import {
   EMPTY_HOMESERVER_STATE,
@@ -217,6 +218,12 @@ export const readsCurrent = (
   readAt: readonly ReadAt[] | undefined,
   current: (homeserver: string) => Readonly<HomeserverState>,
 ) => (readAt ?? []).every(({ homeserver, epoch }) => isLogName(current(homeserver), epoch));
+
+/** Whether a record at the path has a file to fetch, by `StoreOptions.filePaths`: every one without them. */
+export const needsFileOf =
+  (filePaths: readonly PathPattern[] | undefined) =>
+  (path: string): boolean =>
+    filePaths === undefined || filePaths.some((pattern) => matchesPath(pattern, path));
 
 /** The ids of the groups with `full` history among `groups`. */
 export const fullGroupsOf = (groups: readonly PathGroup[] = []): ReadonlySet<string> =>
