@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-Synced with the app at `76988ef43` (`origin/feat/indexer`).
+Synced with the app at `67529d3fc` (`origin/feat/indexer`).
 
 - `GetPublicRequest`, and the other transport read requests, carry a `priority`. A transport may send an `idle` read behind the host's other requests, as a browser's `fetch` priority `low` does, or ignore it. `Priority` is exported.
 - `backfill` takes `{ force?, priority? }` as its options (`BackfillOptions`, exported). A step nobody waits for yet queues behind those someone does.
 - Stream page hints look one page ahead, so a reader can load that history while the page is read.
 - The fill starts its files and commits them in idle periods of the host, so the page's own work goes first. Idle work waits for an idle period at most `IDLE_WAIT_MAX_MS`.
+- Breaking: the store option `needsFile` (a function) is now `filePaths?: readonly PathPattern[]`, plain data any store applies, in any language. The social domain exposes it as `filePaths`. `createWorkerStore(port, name, options?)` sends the options to the worker, and `serveStore`'s `open` receives them, so the worker no longer imports domain code. README "Store options" defines the pattern language.
 
 ## 0.1.0
 
