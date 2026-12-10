@@ -68,7 +68,7 @@ function forbiddenImport(file: string, specifier: string): string | null {
   return null;
 }
 
-const ALLOWED = ['./run', './nested/thing', '../indexer/run', 'vitest', 'node:fs', '@synonymdev/pubkyx'];
+const ALLOWED = ['./run', './nested/thing', '../src/run', 'vitest', 'node:fs', '@synonymdev/pubkyx'];
 
 describe('indexer import isolation', () => {
   const files = sourceFiles(INDEXER);
