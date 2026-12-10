@@ -1,7 +1,7 @@
 import { idMicros, type KnownPostKind, validMimeTypes } from 'pubky-social-specs';
-import type { BodyNeed } from '../../domain.types';
-import { parseMentions } from '../mentions';
-import { canonicalUri, type Fields, isFields, isPublicKey, isTimestampId, reviveAs, targetOf } from '../social.domain';
+import type { BodyNeed } from '../../domain.types.ts';
+import { parseMentions } from '../mentions.ts';
+import { canonicalUri, type Fields, isFields, isPublicKey, isTimestampId, reviveAs, targetOf } from '../social.domain.ts';
 import type {
   AttachmentData,
   CollectionItemData,
@@ -14,7 +14,7 @@ import type {
   TagData,
   UserData,
   UserLinkData,
-} from '../social.types';
+} from '../social.types.ts';
 
 // The tree every account wrote before social v1, read for the authors who have not moved yet. Nothing outside this
 // folder knows its layout: its records reduce into the same shapes as v1's, references named by author and id.

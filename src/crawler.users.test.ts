@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, served } from './crawler.fixtures';
-import type { IndexerTransport, ReadEventsRequest } from './transport.types';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, served } from './crawler.fixtures.ts';
+import type { IndexerTransport, ReadEventsRequest } from './transport.types.ts';
 
 describe('loading a user someone waits for', () => {
   it('reads their graph and their newest activity together, as neither needs the other', async () => {

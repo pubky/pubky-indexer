@@ -1,14 +1,14 @@
-import { CURSOR_ZERO } from '../cursor';
-import { isHistory } from '../history';
-import type { Cursor, MergedRuns } from '../indexer.types';
-import { entryBytes } from '../retention';
-import { scopeId } from '../store.helpers';
-import type { HomeserverState, ScopeKey, UnfilledRecord, Visit } from '../store.types';
-import { feedSize } from './queries/postStream';
-import { compareText } from './social.author';
-import type { SocialDomain } from './social.domain';
-import type { SocialData } from './social.types';
-import type { SocialView } from './social.view';
+import { CURSOR_ZERO } from '../cursor.ts';
+import { isHistory } from '../history.ts';
+import type { Cursor, MergedRuns } from '../indexer.types.ts';
+import { entryBytes } from '../retention.ts';
+import { scopeId } from '../store.helpers.ts';
+import type { HomeserverState, ScopeKey, UnfilledRecord, Visit } from '../store.types.ts';
+import { feedSize } from './queries/postStream.ts';
+import { compareText } from './social.author.ts';
+import type { SocialDomain } from './social.domain.ts';
+import type { SocialData } from './social.types.ts';
+import type { SocialView } from './social.view.ts';
 
 /** What a set of stored records holds, by kind. */
 export interface RecordCounts {

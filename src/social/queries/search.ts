@@ -1,11 +1,11 @@
-import type { SocialPost, SocialView } from '../social.view';
-import { REACHES, reachOf } from './graph';
-import { compareText, foldLabel, labelsOf, limitOf, oneOf, page, skipOf } from './params';
-import { KIND_NAMES } from './postStream';
-import { hintsOf, userHint } from './presence';
-import { InvalidQueryError } from './queries.errors';
-import { type Answer, type ContentSearchJson, scoped, type UserTagSearchJson, withMore } from './queries.types';
-import { postKeyOf } from './wire';
+import type { SocialPost, SocialView } from '../social.view.ts';
+import { REACHES, reachOf } from './graph.ts';
+import { compareText, foldLabel, labelsOf, limitOf, oneOf, page, skipOf } from './params.ts';
+import { KIND_NAMES } from './postStream.ts';
+import { hintsOf, userHint } from './presence.ts';
+import { InvalidQueryError } from './queries.errors.ts';
+import { type Answer, type ContentSearchJson, scoped, type UserTagSearchJson, withMore } from './queries.types.ts';
+import { postKeyOf } from './wire.ts';
 
 export interface PrefixSearchParams {
   prefix: string;

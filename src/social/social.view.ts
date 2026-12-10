@@ -1,7 +1,7 @@
 import type { KnownPostKind } from 'pubky-social-specs';
-import { windowStartOf } from '../history';
-import type { Cursor } from '../indexer.types';
-import { buildTimeTable, CLOCK_SKEW_MS, estimateMs, isOnTime, type TimeSample } from '../timeTable';
+import { windowStartOf } from '../history.ts';
+import type { Cursor } from '../indexer.types.ts';
+import { buildTimeTable, CLOCK_SKEW_MS, estimateMs, isOnTime, type TimeSample } from '../timeTable.ts';
 import {
   type AuthorPart,
   authorPartOf,
@@ -11,10 +11,10 @@ import {
   NONE,
   postKey,
   userKey,
-} from './social.author';
-import { type AuthorChange, combine, type Combined, patchCombined } from './social.combine';
-import { socialV1Tree } from './social.domain';
-import type { AuthorRecords, FileData, Membership, PostData, SocialTree, TagData, UserData } from './social.types';
+} from './social.author.ts';
+import { type AuthorChange, combine, type Combined, patchCombined } from './social.combine.ts';
+import { socialV1Tree } from './social.domain.ts';
+import type { AuthorRecords, FileData, Membership, PostData, SocialTree, TagData, UserData } from './social.types.ts';
 
 /** A logical post: its newest live version. */
 export interface SocialPost {

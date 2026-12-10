@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -11,15 +11,15 @@ import {
   servedData,
   taggedDomain,
   TAGS,
-} from './crawler.fixtures';
-import type { StoreChange } from './crawler.types';
-import { FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError } from './indexer.errors';
-import { createMemoryStore } from './memoryStore';
-import { createSavedIndex } from './savedIndex';
-import { scopeId } from './store.helpers';
-import type { IndexStore } from './store.types';
-import type { GetPublicRequest, IndexerTransport } from './transport.types';
+} from './crawler.fixtures.ts';
+import type { StoreChange } from './crawler.types.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createSavedIndex } from './savedIndex.ts';
+import { scopeId } from './store.helpers.ts';
+import type { IndexStore } from './store.types.ts';
+import type { GetPublicRequest, IndexerTransport } from './transport.types.ts';
 
 /** What a commit tells it wrote of these paths: each one's entry after it. */
 const wrote = (...paths: string[]) => new Map(paths.map((path) => [path, expect.objectContaining({ path })]));

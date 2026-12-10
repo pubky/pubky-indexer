@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { encodeJson } from '../../fakeNetwork';
-import { ALICE, BRAN } from '../social.fixtures';
-import { legacyBlobUri, legacyFileUriOf, legacyId } from './legacy.fixtures';
-import { legacyFileUri, readLegacyFile } from './legacyMedia';
+import { encodeJson } from '../../fakeNetwork.ts';
+import { ALICE, BRAN } from '../social.fixtures.ts';
+import { legacyBlobUri, legacyFileUriOf, legacyId } from './legacy.fixtures.ts';
+import { legacyFileUri, readLegacyFile } from './legacyMedia.ts';
 
 const fileId = legacyId(1);
 const BYTES = new Uint8Array([1, 2, 3]);

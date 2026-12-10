@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures';
-import { isMarkCheck } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { indexState } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { createTabs, fakeTime, GatedNetwork, settle, tracked } from './runtime.fixtures';
-import { type Coordination, type CoordinationMessage, type RuntimeOptions, TAB_PROTOCOL } from './runtime.types';
+import { DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures.ts';
+import { isMarkCheck } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { indexState } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createTabs, fakeTime, GatedNetwork, settle, tracked } from './runtime.fixtures.ts';
+import { type Coordination, type CoordinationMessage, type RuntimeOptions, TAB_PROTOCOL } from './runtime.types.ts';
 
 const REPORT = 1000;
 

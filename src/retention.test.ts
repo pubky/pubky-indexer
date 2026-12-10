@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { Cursor } from './indexer.types';
-import { retention, type RetentionInput, type SizedScope } from './retention';
+import type { Cursor } from './indexer.types.ts';
+import { retention, type RetentionInput, type SizedScope } from './retention.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

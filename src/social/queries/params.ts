@@ -1,4 +1,4 @@
-import { InvalidQueryError } from './queries.errors';
+import { InvalidQueryError } from './queries.errors.ts';
 
 export interface Bounds {
   fallback: number;

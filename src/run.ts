@@ -1,6 +1,6 @@
-import { assertRange, isValidCursor } from './cursor';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Cursor, Entry, RecordEntry, Run, RunMeta, StreamEvent } from './indexer.types';
+import { assertRange, isValidCursor } from './cursor.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Cursor, Entry, RecordEntry, Run, RunMeta, StreamEvent } from './indexer.types.ts';
 
 /** Plain UTF-16 code-unit order, the same in every runtime and locale. */
 export function comparePaths(a: string, b: string): number {

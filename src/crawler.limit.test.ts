@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler, storageKey } from './crawler';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures';
-import type { CrawlerOptions } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
-import { entryBytes } from './retention';
-import type { IndexStore, ScopeKey } from './store.types';
-import { buildTimeTable, estimateMs } from './timeTable';
-import type { IndexerTransport } from './transport.types';
+import { createCrawler, storageKey } from './crawler.ts';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { entryBytes } from './retention.ts';
+import type { IndexStore, ScopeKey } from './store.types.ts';
+import { buildTimeTable, estimateMs } from './timeTable.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 

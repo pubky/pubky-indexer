@@ -108,7 +108,7 @@ describe('indexer import isolation', () => {
   });
 
   it('keeps the main entry free of dependencies, Dexie behind its own entry', () => {
-    const fileOf = (path: string) => [`${path}.ts`, join(path, 'index.ts')].find((file) => files.includes(file));
+    const fileOf = (path: string) => [path, `${path}.ts`, join(path, 'index.ts')].find((file) => files.includes(file));
     const seen = new Set<string>();
     const external = new Set<string>();
     const visit = (file: string) => {

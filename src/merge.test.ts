@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Entry, MergedRuns, Range, RecordEntry, Run, RunMeta, TombstoneEntry } from './indexer.types';
-import { compactRuns, evictBelow, mergeRuns } from './merge';
-import { validateRun } from './run';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Entry, MergedRuns, Range, RecordEntry, Run, RunMeta, TombstoneEntry } from './indexer.types.ts';
+import { compactRuns, evictBelow, mergeRuns } from './merge.ts';
+import { validateRun } from './run.ts';
 
 const META: RunMeta = { author: 'alice', homeserver: 'hs1', group: 'posts' };
 const c = (n: number) => BigInt(n);

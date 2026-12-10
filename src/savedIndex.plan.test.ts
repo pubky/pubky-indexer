@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { NO_EPOCH } from './epoch';
-import type { Run } from './indexer.types';
-import type { IndexFileModel } from './indexFile';
-import { joiningRuns, marksOf, outcomeOf, planOf, type StoreView, toVerify } from './savedIndex.plan';
-import { markKey } from './store.helpers';
-import { EMPTY_HOMESERVER_STATE, type HighWater, type MarkVerdict } from './store.types';
+import { NO_EPOCH } from './epoch.ts';
+import type { Run } from './indexer.types.ts';
+import type { IndexFileModel } from './indexFile.ts';
+import { joiningRuns, marksOf, outcomeOf, planOf, type StoreView, toVerify } from './savedIndex.plan.ts';
+import { markKey } from './store.helpers.ts';
+import { EMPTY_HOMESERVER_STATE, type HighWater, type MarkVerdict } from './store.types.ts';
 
 const mark = (cursor: number): HighWater => ({
   cursor: BigInt(cursor),

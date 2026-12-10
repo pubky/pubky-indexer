@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY_SECONDS, createActivityMeter, denseSamples, mergeSamples, NO_COUNTS, whileOpen } from './activity';
+import { ACTIVITY_SECONDS, createActivityMeter, denseSamples, mergeSamples, NO_COUNTS, whileOpen } from './activity.ts';
 
 const START = 1_700_000_000_000;
 

@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, type BuiltPost, idMicros } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import type { RecordEntry } from '../indexer.types';
-import { opsOf } from '../workCount.fixtures';
-import { createSocialDomain } from './social.domain';
+import type { RecordEntry } from '../indexer.types.ts';
+import { opsOf } from '../workCount.fixtures.ts';
+import { createSocialDomain } from './social.domain.ts';
 import {
   ALICE,
   at,
@@ -21,9 +21,9 @@ import {
   T0,
   withAuthor,
   withPartialActivity,
-} from './social.fixtures';
-import type { AuthorRecords, SocialData } from './social.types';
-import { buildSocialState, buildSocialView, type SocialPost, updateSocialState } from './social.view';
+} from './social.fixtures.ts';
+import type { AuthorRecords, SocialData } from './social.types.ts';
+import { buildSocialState, buildSocialView, type SocialPost, updateSocialState } from './social.view.ts';
 
 const network = socialNetwork();
 const { a1, b1, c1, gone, orphan, repost, quote, article, articleEdit, broken, image, collection } = network.posts;

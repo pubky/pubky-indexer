@@ -1,8 +1,8 @@
-import { CURSOR_ZERO } from '../cursor';
-import type { Cursor, Entry, MergedRuns, RecordEntry } from '../indexer.types';
-import type { TimeSample } from '../timeTable';
-import type { SocialDomain } from './social.domain';
-import type { AuthorRecords, GroupHistory, Membership, SocialData, SocialTree } from './social.types';
+import { CURSOR_ZERO } from '../cursor.ts';
+import type { Cursor, Entry, MergedRuns, RecordEntry } from '../indexer.types.ts';
+import type { TimeSample } from '../timeTable.ts';
+import type { SocialDomain } from './social.domain.ts';
+import type { AuthorRecords, GroupHistory, Membership, SocialData, SocialTree } from './social.types.ts';
 
 /** What the store holds for one author of the view. */
 export interface Loaded {

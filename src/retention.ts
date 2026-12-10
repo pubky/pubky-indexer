@@ -1,5 +1,5 @@
-import type { Cursor, Entry } from './indexer.types';
-import type { ScopeKey } from './store.types';
+import type { Cursor, Entry } from './indexer.types.ts';
+import type { ScopeKey } from './store.types.ts';
 
 // What a storage limit keeps. The store holds only what is served, and a windowed scope may lose the bottom of its
 // coverage and stay truthful: what is left is still every event above the new tail. So over the limit, what goes is

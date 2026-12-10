@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -12,15 +12,15 @@ import {
   POSTS,
   served,
   testDomain,
-} from './crawler.fixtures';
-import type { CrawlerOptions } from './crawler.types';
-import type { Domain } from './domain.types';
-import { FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError } from './indexer.errors';
-import type { Cursor, Run } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+} from './crawler.fixtures.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import type { Cursor, Run } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const HOP1 = ['u0', 'u1', 'u2', 'u3'];
 const HOP2 = ['v0', 'v1'];

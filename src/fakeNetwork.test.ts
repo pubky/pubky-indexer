@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { contentHash, encodeJson, FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError, InvalidIndexInputError, RateLimitedError } from './indexer.errors';
-import type { Cursor } from './indexer.types';
-import type { AuthoredStreamEvent, ReadEventsRequest } from './transport.types';
+import { contentHash, encodeJson, FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError, InvalidIndexInputError, RateLimitedError } from './indexer.errors.ts';
+import type { Cursor } from './indexer.types.ts';
+import type { AuthoredStreamEvent, ReadEventsRequest } from './transport.types.ts';
 
 const c = (n: number) => BigInt(n);
 const brief = (events: AuthoredStreamEvent[]) => events.map((event) => `${event.author}${event.path}@${event.cursor}`);

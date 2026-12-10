@@ -7,8 +7,8 @@ import {
   forEachEdge,
   NONE,
   targetKey,
-} from './social.author';
-import type { SocialPost } from './social.view';
+} from './social.author.ts';
+import type { SocialPost } from './social.view.ts';
 
 /** Lists of posts by the key of what they point at, newest first. */
 type PostLists = ReadonlyMap<string, readonly SocialPost[]>;

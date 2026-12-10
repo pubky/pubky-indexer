@@ -1,19 +1,19 @@
-import type { Activity } from '../activity';
-import { timerSchedule, yieldIfSpent, yieldToBrowser } from '../concurrency';
-import type { HomeserverFacts, MissingUser } from '../crawler.facts';
-import { DEFAULT_CRAWLER_OPTIONS, type LeafRequest } from '../crawler.types';
-import { atWindowCap, heldAt, type HeldDates, heldDatesOf, patchHeldDates } from '../crawler.window';
-import { heldOnOf, readHeld } from '../held';
-import { windowStartOf } from '../history';
-import { createIndexerRuntime, statusJson, USER_VISIT } from '../indexer';
-import { asError, IndexerNotStartedError } from '../indexer.errors';
-import type { MergedRuns } from '../indexer.types';
-import type { ViewedStatus } from '../indexState';
-import { coalesced } from '../notify';
-import { followWrites, readScopesOf } from '../readScopes';
-import type { LogEntry } from '../runtime.log';
-import type { Coordination, RuntimeDiagnostics, RuntimeOptions, RuntimeStatus, Schedule } from '../runtime.types';
-import { scopeId } from '../store.helpers';
+import type { Activity } from '../activity.ts';
+import { timerSchedule, yieldIfSpent, yieldToBrowser } from '../concurrency.ts';
+import type { HomeserverFacts, MissingUser } from '../crawler.facts.ts';
+import { DEFAULT_CRAWLER_OPTIONS, type LeafRequest } from '../crawler.types.ts';
+import { atWindowCap, heldAt, type HeldDates, heldDatesOf, patchHeldDates } from '../crawler.window.ts';
+import { heldOnOf, readHeld } from '../held.ts';
+import { windowStartOf } from '../history.ts';
+import { createIndexerRuntime, statusJson, USER_VISIT } from '../indexer.ts';
+import { asError, IndexerNotStartedError } from '../indexer.errors.ts';
+import type { MergedRuns } from '../indexer.types.ts';
+import type { ViewedStatus } from '../indexState.ts';
+import { coalesced } from '../notify.ts';
+import { followWrites, readScopesOf } from '../readScopes.ts';
+import type { LogEntry } from '../runtime.log.ts';
+import type { Coordination, RuntimeDiagnostics, RuntimeOptions, RuntimeStatus, Schedule } from '../runtime.types.ts';
+import { scopeId } from '../store.helpers.ts';
 import {
   EMPTY_HOMESERVER_STATE,
   type HomeserverState,
@@ -21,18 +21,18 @@ import {
   type ScopeKey,
   type ScopeWrite,
   type Visit,
-} from '../store.types';
-import type { TimeSample } from '../timeTable';
-import type { IndexerTransport } from '../transport.types';
-import { createNexusRouter, type NexusRequest, type NexusResponse, type NexusRouter } from './nexusRouter';
-import { createSocialQueries } from './queries/socialQueries';
-import { postKeyOf, userCountsJson } from './queries/wire';
-import { type AuthorPart, authorPartInSlices, userKey } from './social.author';
-import { tagTargetsTouched, usersTouched } from './social.combine';
-import { createSocialDomain, SOCIAL_ACTIVITY } from './social.domain';
-import { authorRecords, authorRecordsInSlices, type Loaded, type RecordsBefore } from './social.records';
-import { type SocialStats, socialStats, type SocialStatsSummary, summaryOf } from './social.stats';
-import type { AuthorRecords, Membership, SocialData, SocialTree } from './social.types';
+} from '../store.types.ts';
+import type { TimeSample } from '../timeTable.ts';
+import type { IndexerTransport } from '../transport.types.ts';
+import { createNexusRouter, type NexusRequest, type NexusResponse, type NexusRouter } from './nexusRouter.ts';
+import { createSocialQueries } from './queries/socialQueries.ts';
+import { postKeyOf, userCountsJson } from './queries/wire.ts';
+import { type AuthorPart, authorPartInSlices, userKey } from './social.author.ts';
+import { tagTargetsTouched, usersTouched } from './social.combine.ts';
+import { createSocialDomain, SOCIAL_ACTIVITY } from './social.domain.ts';
+import { authorRecords, authorRecordsInSlices, type Loaded, type RecordsBefore } from './social.records.ts';
+import { type SocialStats, socialStats, type SocialStatsSummary, summaryOf } from './social.stats.ts';
+import type { AuthorRecords, Membership, SocialData, SocialTree } from './social.types.ts';
 import {
   buildSocialState,
   partOf,
@@ -41,7 +41,7 @@ import {
   type SocialState,
   type SocialView,
   updateSocialState,
-} from './social.view';
+} from './social.view.ts';
 
 export interface SocialIndexerParams {
   transport: IndexerTransport;

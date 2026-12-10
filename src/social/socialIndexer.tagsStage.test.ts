@@ -8,14 +8,14 @@
 // it read in one 1.5 s task.
 import { buildFollow, buildPost, buildTag, buildUri, buildUser } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { FakeNetwork } from '../fakeNetwork';
-import { createMemoryStore } from '../memoryStore';
-import type { StoreBatch } from '../store.types';
-import type { IndexerTransport } from '../transport.types';
-import { answersInTasks, LONG_TASK_OPS, workPerTurn } from '../workCount.fixtures';
-import { blake3Hash } from './social.fixtures';
-import type { SocialData } from './social.types';
-import { createSocialIndexer } from './socialIndexer';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import type { StoreBatch } from '../store.types.ts';
+import type { IndexerTransport } from '../transport.types.ts';
+import { answersInTasks, LONG_TASK_OPS, workPerTurn } from '../workCount.fixtures.ts';
+import { blake3Hash } from './social.fixtures.ts';
+import type { SocialData } from './social.types.ts';
+import { createSocialIndexer } from './socialIndexer.ts';
 
 const Z32 = 'ybndrfg8ejkmcpqxot1uwisza345h769';
 

@@ -1,21 +1,21 @@
 // @vitest-environment node
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, type BuiltPost } from 'pubky-social-specs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CrawlerOptions } from '../crawler.types';
-import { FakeNetwork } from '../fakeNetwork';
-import { IndexerNotStartedError } from '../indexer.errors';
-import { decodeIndexFile } from '../indexFile';
-import { createMemoryStore } from '../memoryStore';
-import { createTabs, fakeTime, settle } from '../runtime.fixtures';
-import type { RuntimeOptions } from '../runtime.types';
-import type { IndexStore } from '../store.types';
-import type { IndexerTransport } from '../transport.types';
-import { UnavailableQueryError } from './queries/queries.errors';
-import { SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain';
-import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, socialNetwork, T0 } from './social.fixtures';
-import type { SocialData } from './social.types';
-import { expectNoViewMismatch } from './social.view.fixtures';
-import { createSocialIndexer, type SocialChange } from './socialIndexer';
+import type { CrawlerOptions } from '../crawler.types.ts';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { IndexerNotStartedError } from '../indexer.errors.ts';
+import { decodeIndexFile } from '../indexFile.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import { createTabs, fakeTime, settle } from '../runtime.fixtures.ts';
+import type { RuntimeOptions } from '../runtime.types.ts';
+import type { IndexStore } from '../store.types.ts';
+import type { IndexerTransport } from '../transport.types.ts';
+import { UnavailableQueryError } from './queries/queries.errors.ts';
+import { SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, socialNetwork, T0 } from './social.fixtures.ts';
+import type { SocialData } from './social.types.ts';
+import { expectNoViewMismatch } from './social.view.fixtures.ts';
+import { createSocialIndexer, type SocialChange } from './socialIndexer.ts';
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const DEBOUNCE = 250;
@@ -106,9 +106,9 @@ function holdingTags(network: FakeNetwork) {
 }
 
 /** Each update of every view is checked against a full build of the same records. */
-vi.mock('./social.view', async (importOriginal) => {
-  const { checkedUpdates } = await import('./social.view.fixtures');
-  return checkedUpdates(await importOriginal<typeof import('./social.view')>());
+vi.mock('./social.view.ts', async (importOriginal) => {
+  const { checkedUpdates } = await import('./social.view.fixtures.ts');
+  return checkedUpdates(await importOriginal<typeof import('./social.view.ts')>());
 });
 
 afterEach(expectNoViewMismatch);

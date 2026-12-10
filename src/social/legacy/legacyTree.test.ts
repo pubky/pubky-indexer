@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { buildUri, idMicros } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { encodeJson } from '../../fakeNetwork';
-import type { Entry } from '../../indexer.types';
+import { encodeJson } from '../../fakeNetwork.ts';
+import type { Entry } from '../../indexer.types.ts';
 import {
   createSocialDomain,
   FOLLOWS_PREFIX,
@@ -10,9 +10,9 @@ import {
   PROFILE_PATH,
   socialV1Tree,
   TAGS_PREFIX,
-} from '../social.domain';
-import { ALICE, BRAN, CLEO } from '../social.fixtures';
-import type { SocialData } from '../social.types';
+} from '../social.domain.ts';
+import { ALICE, BRAN, CLEO } from '../social.fixtures.ts';
+import type { SocialData } from '../social.types.ts';
 import {
   legacyBlobUri,
   legacyFileRecord,
@@ -25,8 +25,8 @@ import {
   legacyProfile,
   legacyTag,
   legacyUserUri,
-} from './legacy.fixtures';
-import { LEGACY_ROOT, legacySocialTree as tree, legacyTargetOf } from './legacyTree';
+} from './legacy.fixtures.ts';
+import { LEGACY_ROOT, legacySocialTree as tree, legacyTargetOf } from './legacyTree.ts';
 
 /** A value of the wrong type, as a hostile file would carry. */
 const wrongType = <T>(value: unknown): T => value as T;

@@ -1,14 +1,14 @@
 import { postKinds } from 'pubky-social-specs';
-import { DEFAULT_CRAWLER_OPTIONS } from '../../crawler.types';
-import type { CapabilityId } from '../capabilities';
-import type { SocialPost, SocialView } from '../social.view';
-import { isCrawled, webOfTrust } from './graph';
-import { latestStart, partlyLoaded, scopeMergeNote } from './loaded';
-import { compareText, labelsOf, limitOf, oneOf, page, skipOf } from './params';
-import { postOrNotFound } from './presence';
-import { InvalidQueryError, UnavailableQueryError } from './queries.errors';
-import { type Answer, exact, isoOf, type MoreHint, type PostKeyStreamJson, scoped, withMore } from './queries.types';
-import { postKeyOf } from './wire';
+import { DEFAULT_CRAWLER_OPTIONS } from '../../crawler.types.ts';
+import type { CapabilityId } from '../capabilities.ts';
+import type { SocialPost, SocialView } from '../social.view.ts';
+import { isCrawled, webOfTrust } from './graph.ts';
+import { latestStart, partlyLoaded, scopeMergeNote } from './loaded.ts';
+import { compareText, labelsOf, limitOf, oneOf, page, skipOf } from './params.ts';
+import { postOrNotFound } from './presence.ts';
+import { InvalidQueryError, UnavailableQueryError } from './queries.errors.ts';
+import { type Answer, exact, isoOf, type MoreHint, type PostKeyStreamJson, scoped, withMore } from './queries.types.ts';
+import { postKeyOf } from './wire.ts';
 
 const QUERY = 'stream/posts/keys';
 

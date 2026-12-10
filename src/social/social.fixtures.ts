@@ -10,9 +10,9 @@ import {
   encodeContent,
 } from 'pubky-social-specs';
 import { vi } from 'vitest';
-import type { Cursor, RecordEntry } from '../indexer.types';
-import { createSocialDomain, PROFILE_PATH, SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain';
-import type { AuthorRecords, SocialData, UserData } from './social.types';
+import type { Cursor, RecordEntry } from '../indexer.types.ts';
+import { createSocialDomain, PROFILE_PATH, SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain.ts';
+import type { AuthorRecords, SocialData, UserData } from './social.types.ts';
 
 // Test-only: a small network written with the package's own builders, so paths, ids and bytes are real.
 

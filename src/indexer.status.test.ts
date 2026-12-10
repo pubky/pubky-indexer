@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DAY_MS, FOLLOWS, NOW, type Post, postPath, taggedDomain, TAGS } from './crawler.fixtures';
-import { FakeNetwork } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { IndexerError } from './indexer.errors';
-import { indexState, isFirstRead } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { fakeTime } from './runtime.fixtures';
-import { createEventLog } from './runtime.log';
-import type { RuntimeStatus } from './runtime.types';
-import type { IndexerTransport } from './transport.types';
+import { DAY_MS, FOLLOWS, NOW, type Post, postPath, taggedDomain, TAGS } from './crawler.fixtures.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { IndexerError } from './indexer.errors.ts';
+import { indexState, isFirstRead } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { fakeTime } from './runtime.fixtures.ts';
+import { createEventLog } from './runtime.log.ts';
+import type { RuntimeStatus } from './runtime.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 /**
  * alice follows bob and carol, bob follows dave, and alice follows ghost, who publishes no packet. alice, bob and dave

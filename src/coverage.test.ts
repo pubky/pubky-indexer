@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addRange, coverageOfRuns, covers, gaps, normalizeCoverage } from './coverage';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Range, Run } from './indexer.types';
+import { addRange, coverageOfRuns, covers, gaps, normalizeCoverage } from './coverage.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Range, Run } from './indexer.types.ts';
 
 const range = (tail: number, head: number): Range => ({ tail: BigInt(tail), head: BigInt(head) });
 

@@ -11,10 +11,10 @@ import {
   T0,
   withAuthor,
   withProfile,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { InvalidQueryError } from './queries.errors';
-import { isWholeKey, postsByContent, tagsByPrefix, usersById, usersByName, usersByTags, wordsOf } from './search';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { InvalidQueryError } from './queries.errors.ts';
+import { isWholeKey, postsByContent, tagsByPrefix, usersById, usersByName, usersByTags, wordsOf } from './search.ts';
 
 const network = socialNetwork();
 const view = buildSocialView(recordsOf(network));

@@ -12,10 +12,10 @@ import {
   T0,
   withAuthor,
   withPartialActivity,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { postDetails, postsByIds, postTaggers, postTags, postView } from './posts';
-import { InvalidQueryError, NotFoundQueryError } from './queries.errors';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { postDetails, postsByIds, postTaggers, postTags, postView } from './posts.ts';
+import { InvalidQueryError, NotFoundQueryError } from './queries.errors.ts';
 
 const network = socialNetwork();
 const { a1, b1, gone, orphan, repost, article, image, collection } = network.posts;

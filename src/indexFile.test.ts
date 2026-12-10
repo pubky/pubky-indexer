@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { shortHash } from './hash';
-import type { Entry, Run } from './indexer.types';
-import { decodeIndexFile, encodeIndexFile, type IndexFileModel, type ReviveData } from './indexFile';
-import { int, randomCase, type Rng, seeded } from './merge.generators';
-import type { MarkEvent } from './store.types';
+import { shortHash } from './hash.ts';
+import type { Entry, Run } from './indexer.types.ts';
+import { decodeIndexFile, encodeIndexFile, type IndexFileModel, type ReviveData } from './indexFile.ts';
+import { int, randomCase, type Rng, seeded } from './merge.generators.ts';
+import type { MarkEvent } from './store.types.ts';
 
 interface Body {
   text: string;

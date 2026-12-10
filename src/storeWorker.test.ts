@@ -2,12 +2,12 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createIdbStore } from './idbStore';
-import { IndexerError } from './indexer.errors';
-import { createMemoryStore } from './memoryStore';
-import { describeIndexStoreContract, META, type Payload, rec, runOf, runWith } from './store.contract';
-import type { StoreOptions } from './store.types';
-import { createWorkerStore, serveStore, type StorePort } from './storeWorker';
+import { createIdbStore } from './idbStore.ts';
+import { IndexerError } from './indexer.errors.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { describeIndexStoreContract, META, type Payload, rec, runOf, runWith } from './store.contract.ts';
+import type { StoreOptions } from './store.types.ts';
+import { createWorkerStore, serveStore, type StorePort } from './storeWorker.ts';
 
 let databases = 0;
 const nextName = () => {

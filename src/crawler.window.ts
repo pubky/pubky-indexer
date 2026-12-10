@@ -1,4 +1,4 @@
-import { chunks, mapLimit, yieldIfSpent } from './concurrency';
+import { chunks, mapLimit, yieldIfSpent } from './concurrency.ts';
 import {
   coveragesOf,
   fromHead,
@@ -9,19 +9,19 @@ import {
   type OperationContext,
   readStateOf,
   topTailOf,
-} from './crawler.context';
-import { type Requests, type Unfillable, unfillableOf } from './crawler.request';
-import type { CrawlerOptions, StoreChange } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import type { Domain, PathGroup } from './domain.types';
-import { isHistory } from './history';
-import type { Coverage, Cursor, RecordEntry, Run } from './indexer.types';
-import { compactRuns } from './merge';
-import { foldEvents } from './run';
-import { scopeId, scopeOf } from './store.helpers';
-import type { Continuation, IndexStore, ScopeKey, StoreBatch } from './store.types';
-import { buildTimeTable, cursorAt, estimateMs, isOnTime, type TimeSample } from './timeTable';
-import type { AuthoredStreamEvent } from './transport.types';
+} from './crawler.context.ts';
+import { type Requests, type Unfillable, unfillableOf } from './crawler.request.ts';
+import type { CrawlerOptions, StoreChange } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import type { Domain, PathGroup } from './domain.types.ts';
+import { isHistory } from './history.ts';
+import type { Coverage, Cursor, RecordEntry, Run } from './indexer.types.ts';
+import { compactRuns } from './merge.ts';
+import { foldEvents } from './run.ts';
+import { scopeId, scopeOf } from './store.helpers.ts';
+import type { Continuation, IndexStore, ScopeKey, StoreBatch } from './store.types.ts';
+import { buildTimeTable, cursorAt, estimateMs, isOnTime, type TimeSample } from './timeTable.ts';
+import type { AuthoredStreamEvent } from './transport.types.ts';
 
 const MICROS_PER_MS = BigInt(1000);
 

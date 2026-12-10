@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createRequestGate, type Priority, sleep, SLICE_MS, yieldIfSpent } from './concurrency';
-import { IndexerAbortedError, RateLimitedError } from './indexer.errors';
-import { fakeTime, settle } from './runtime.fixtures';
+import { createRequestGate, type Priority, sleep, SLICE_MS, yieldIfSpent } from './concurrency.ts';
+import { IndexerAbortedError, RateLimitedError } from './indexer.errors.ts';
+import { fakeTime, settle } from './runtime.fixtures.ts';
 
 /** A gate whose calls each wait for `finish`, logging when they start. */
 function gated(limit: number) {

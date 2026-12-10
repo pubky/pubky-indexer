@@ -1,8 +1,8 @@
-import { addRange } from './coverage';
-import { compareEpochs, type Epoch, NO_EPOCH } from './epoch';
-import type { Coverage, Range, Run } from './indexer.types';
-import { scopeId, scopeOf } from './store.helpers';
-import type { ScopeKey, ScopesExport } from './store.types';
+import { addRange } from './coverage.ts';
+import { compareEpochs, type Epoch, NO_EPOCH } from './epoch.ts';
+import type { Coverage, Range, Run } from './indexer.types.ts';
+import { scopeId, scopeOf } from './store.helpers.ts';
+import type { ScopeKey, ScopesExport } from './store.types.ts';
 
 // What a writer knows the saved files hold of each scope, in the terms of its own store: the store stamps every entry
 // with the commit that wrote it and every scope with the last commit that changed it, so what changed since anything

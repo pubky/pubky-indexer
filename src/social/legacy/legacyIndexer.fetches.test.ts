@@ -6,15 +6,15 @@
 // no answer ever reads.
 import { buildFollow, buildPost, buildTag, buildUri, buildUser } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { FakeNetwork } from '../../fakeNetwork';
-import { createMemoryStore } from '../../memoryStore';
-import { fakeTime } from '../../runtime.fixtures';
-import type { IndexerTransport } from '../../transport.types';
-import { ALICE, at, blake3Hash, BRAN, CLEO, MINUTE_MS, T0 } from '../social.fixtures';
-import type { SocialData } from '../social.types';
-import { createSocialIndexer } from '../socialIndexer';
-import { legacyFollow, legacyPath, legacyPost, legacyPostUri, legacyProfile, legacyTag } from './legacy.fixtures';
-import { LEGACY_ROOT, legacySocialTree } from './legacyTree';
+import { FakeNetwork } from '../../fakeNetwork.ts';
+import { createMemoryStore } from '../../memoryStore.ts';
+import { fakeTime } from '../../runtime.fixtures.ts';
+import type { IndexerTransport } from '../../transport.types.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, MINUTE_MS, T0 } from '../social.fixtures.ts';
+import type { SocialData } from '../social.types.ts';
+import { createSocialIndexer } from '../socialIndexer.ts';
+import { legacyFollow, legacyPath, legacyPost, legacyPostUri, legacyProfile, legacyTag } from './legacy.fixtures.ts';
+import { LEGACY_ROOT, legacySocialTree } from './legacyTree.ts';
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
 

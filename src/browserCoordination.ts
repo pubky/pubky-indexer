@@ -1,4 +1,4 @@
-import type { Coordination, CoordinationMessage } from './runtime.types';
+import type { Coordination, CoordinationMessage } from './runtime.types.ts';
 
 // The one file that touches browser APIs, so the rest of the library runs anywhere.
 

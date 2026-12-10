@@ -1,11 +1,11 @@
-import type { ActivityCounts } from './activity';
-import type { Schedule } from './concurrency';
-import type { HomeserverFacts, MissingUser } from './crawler.facts';
-import type { Domain, GroupHistory } from './domain.types';
-import type { Cursor } from './indexer.types';
-import type { IndexEvent } from './runtime.log';
-import type { HighWater, IndexStore, MarkVerdict, ScopeKey, ScopeWrite, Visit } from './store.types';
-import type { IndexerTransport, IndexFiles } from './transport.types';
+import type { ActivityCounts } from './activity.ts';
+import type { Schedule } from './concurrency.ts';
+import type { HomeserverFacts, MissingUser } from './crawler.facts.ts';
+import type { Domain, GroupHistory } from './domain.types.ts';
+import type { Cursor } from './indexer.types.ts';
+import type { IndexEvent } from './runtime.log.ts';
+import type { HighWater, IndexStore, MarkVerdict, ScopeKey, ScopeWrite, Visit } from './store.types.ts';
+import type { IndexerTransport, IndexFiles } from './transport.types.ts';
 
 export interface CrawlerOptions {
   /** Link distance from the seed still in scope. */

@@ -1,6 +1,6 @@
-import { IndexerError } from '../../indexer.errors';
-import type { CapabilityId } from '../capabilities';
-import type { MoreHint } from './queries.types';
+import { IndexerError } from '../../indexer.errors.ts';
+import type { CapabilityId } from '../capabilities.ts';
+import type { MoreHint } from './queries.types.ts';
 
 /** What the local index cannot answer: a query that needs a global index or a user outside the scope. */
 export class UnavailableQueryError extends IndexerError {

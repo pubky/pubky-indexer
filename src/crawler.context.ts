@@ -1,12 +1,12 @@
-import type { Priority } from './concurrency';
-import { CURSOR_ZERO } from './cursor';
-import type { Epoch } from './epoch';
-import { IndexerError } from './indexer.errors';
-import type { Coverage, Cursor } from './indexer.types';
-import { scopeId } from './store.helpers';
-import type { HighWater, IndexStore, ReadAt, ScopeKey } from './store.types';
-import type { TimeSample } from './timeTable';
-import type { AuthoredStreamEvent } from './transport.types';
+import type { Priority } from './concurrency.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import type { Epoch } from './epoch.ts';
+import { IndexerError } from './indexer.errors.ts';
+import type { Coverage, Cursor } from './indexer.types.ts';
+import { scopeId } from './store.helpers.ts';
+import type { HighWater, IndexStore, ReadAt, ScopeKey } from './store.types.ts';
+import type { TimeSample } from './timeTable.ts';
+import type { AuthoredStreamEvent } from './transport.types.ts';
 
 // What the crawler's parts share: the state of one operation and the cursor helpers they read coverage with.
 

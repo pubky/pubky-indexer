@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { scopeProgressOf } from './progress';
+import { scopeProgressOf } from './progress.ts';
 
 const FILES = { done: 0, total: 0 };
 

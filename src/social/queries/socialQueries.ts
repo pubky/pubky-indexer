@@ -1,7 +1,7 @@
-import type { SocialView } from '../social.view';
-import { bootstrap } from './bootstrap';
-import { filesByIds, type FilesByIdsParams } from './files';
-import { notifications, type NotificationsParams } from './notifications';
+import type { SocialView } from '../social.view.ts';
+import { bootstrap } from './bootstrap.ts';
+import { filesByIds, type FilesByIdsParams } from './files.ts';
+import { notifications, type NotificationsParams } from './notifications.ts';
 import {
   postDetails,
   type PostRef,
@@ -13,9 +13,9 @@ import {
   type PostTagsParams,
   postView,
   type PostViewParams,
-} from './posts';
-import { postStreamKeys, type PostStreamParams } from './postStream';
-import { UnavailableQueryError } from './queries.errors';
+} from './posts.ts';
+import { postStreamKeys, type PostStreamParams } from './postStream.ts';
+import { UnavailableQueryError } from './queries.errors.ts';
 import type {
   Answer,
   BootstrapJson,
@@ -34,7 +34,7 @@ import type {
   UserDetailsJson,
   UserTagSearchJson,
   UserViewJson,
-} from './queries.types';
+} from './queries.types.ts';
 import {
   type ContentSearchParams,
   isWholeKey,
@@ -45,8 +45,8 @@ import {
   usersByName,
   usersByTags,
   type UsersByTagsParams,
-} from './search';
-import { hotTags, type HotTagsParams } from './tags';
+} from './search.ts';
+import { hotTags, type HotTagsParams } from './tags.ts';
 import {
   ingest,
   userCounts,
@@ -60,7 +60,7 @@ import {
   type UserTaggersParams,
   userTags,
   type UserTagsParams,
-} from './users';
+} from './users.ts';
 
 /** Every query the local index answers over one view, named after the central indexer's route. */
 export interface SocialQueries {

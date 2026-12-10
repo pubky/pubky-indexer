@@ -1,6 +1,6 @@
-import { asError, IndexerError, InvalidIndexInputError } from './indexer.errors';
-import { readScopesOf } from './readScopes';
-import type { IndexStore, ScopeKey } from './store.types';
+import { asError, IndexerError, InvalidIndexInputError } from './indexer.errors.ts';
+import { readScopesOf } from './readScopes.ts';
+import type { IndexStore, ScopeKey } from './store.types.ts';
 
 // A store answered from another thread: the page forwards each call over a channel and a worker runs the store, so its
 // transactions and the cloning of their rows leave the page's main thread. Nothing else in the library knows of it.

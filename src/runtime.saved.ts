@@ -1,13 +1,13 @@
-import type { Schedule } from './concurrency';
-import type { Crawler, StoreChange } from './crawler.types';
-import type { Domain, GroupHistory } from './domain.types';
-import { asError, IndexFileLockLostError } from './indexer.errors';
-import type { IndexEvent } from './runtime.log';
-import { INDEX_FILE_TIMEOUT_MS, type RuntimeOptions, type SavedIndexStatus } from './runtime.types';
-import { createSavedIndex, type LoadOutcome, type SavedIndex } from './savedIndex';
-import { writerIdOf } from './savedIndex.layout';
-import type { IndexStore } from './store.types';
-import type { IndexFiles } from './transport.types';
+import type { Schedule } from './concurrency.ts';
+import type { Crawler, StoreChange } from './crawler.types.ts';
+import type { Domain, GroupHistory } from './domain.types.ts';
+import { asError, IndexFileLockLostError } from './indexer.errors.ts';
+import type { IndexEvent } from './runtime.log.ts';
+import { INDEX_FILE_TIMEOUT_MS, type RuntimeOptions, type SavedIndexStatus } from './runtime.types.ts';
+import { createSavedIndex, type LoadOutcome, type SavedIndex } from './savedIndex.ts';
+import { writerIdOf } from './savedIndex.layout.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexFiles } from './transport.types.ts';
 
 /** A fold deletes another device's delta it folded once that device has not written it for this long. */
 const WRITER_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000;

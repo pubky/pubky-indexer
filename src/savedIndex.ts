@@ -1,11 +1,11 @@
-import { type Schedule, timerSchedule } from './concurrency';
-import type { StoreChange } from './crawler.types';
-import type { Domain, GroupHistory } from './domain.types';
-import { HomeserverUnreachableError, IndexerAbortedError, RateLimitedError } from './indexer.errors';
-import { decodeIndexFile, encodeIndexFile, IndexFileError, type IndexFileModel, type IndexFilePack } from './indexFile';
-import type { IndexSealer } from './runtime.types';
-import { type Checks, createApplier, newChecks } from './savedIndex.apply';
-import { type KnownScopes, laterAll, sameKnownScopes } from './savedIndex.known';
+import { type Schedule, timerSchedule } from './concurrency.ts';
+import type { StoreChange } from './crawler.types.ts';
+import type { Domain, GroupHistory } from './domain.types.ts';
+import { HomeserverUnreachableError, IndexerAbortedError, RateLimitedError } from './indexer.errors.ts';
+import { decodeIndexFile, encodeIndexFile, IndexFileError, type IndexFileModel, type IndexFilePack } from './indexFile.ts';
+import type { IndexSealer } from './runtime.types.ts';
+import { type Checks, createApplier, newChecks } from './savedIndex.apply.ts';
+import { type KnownScopes, laterAll, sameKnownScopes } from './savedIndex.known.ts';
 import {
   bucketOf,
   deltaPath,
@@ -17,11 +17,11 @@ import {
   parseState,
   type SavedState,
   stateKey,
-} from './savedIndex.layout';
-import { createWriter, type ReadResult } from './savedIndex.write';
-import { scopeId } from './store.helpers';
-import type { HighWater, IndexStore, MarkVerdict, ScopeKey } from './store.types';
-import type { IndexFileLock, IndexFiles } from './transport.types';
+} from './savedIndex.layout.ts';
+import { createWriter, type ReadResult } from './savedIndex.write.ts';
+import { scopeId } from './store.helpers.ts';
+import type { HighWater, IndexStore, MarkVerdict, ScopeKey } from './store.types.ts';
+import type { IndexFileLock, IndexFiles } from './transport.types.ts';
 
 // The saved index: this user's index kept in their own storage as a folder that every device of theirs reads and
 // writes, so a new device, or one that lost its database, starts warm (layout in `savedIndex.layout.ts`). A load reads

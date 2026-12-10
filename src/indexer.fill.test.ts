@@ -10,18 +10,18 @@ import {
   servedData,
   taggedDomain,
   TAGS,
-} from './crawler.fixtures';
-import type { StoreChange } from './crawler.types';
-import { FakeNetwork } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { HomeserverUnreachableError } from './indexer.errors';
-import { indexState } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { createTabs, fakeTime, settle } from './runtime.fixtures';
-import type { Coordination, RuntimeOptions, RuntimeStatus, Schedule } from './runtime.types';
-import { scopeId } from './store.helpers';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+} from './crawler.fixtures.ts';
+import type { StoreChange } from './crawler.types.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import { indexState } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createTabs, fakeTime, settle } from './runtime.fixtures.ts';
+import type { Coordination, RuntimeOptions, RuntimeStatus, Schedule } from './runtime.types.ts';
+import { scopeId } from './store.helpers.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const DEBOUNCE = 250;
 /** The reading tab tells the others what it knows at most this often. */

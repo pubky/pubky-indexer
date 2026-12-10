@@ -1,9 +1,9 @@
-import type { Schedule } from './concurrency';
-import { compareCursors } from './cursor';
-import type { Domain } from './domain.types';
-import { NO_EPOCH } from './epoch';
-import { IndexerError, IndexFileLockedError } from './indexer.errors';
-import type { Cursor, Run } from './indexer.types';
+import type { Schedule } from './concurrency.ts';
+import { compareCursors } from './cursor.ts';
+import type { Domain } from './domain.types.ts';
+import { NO_EPOCH } from './epoch.ts';
+import { IndexerError, IndexFileLockedError } from './indexer.errors.ts';
+import type { Cursor, Run } from './indexer.types.ts';
 import {
   encodeIndexFile,
   type IndexFileHomeserver,
@@ -11,16 +11,16 @@ import {
   type IndexFileModel,
   type IndexFilePack,
   type IndexFilePart,
-} from './indexFile';
-import { evictBelow } from './merge';
-import type { Applied, Checks } from './savedIndex.apply';
-import { newChecks } from './savedIndex.apply';
-import { holdsRange, keptOf, knownOf, type KnownScopes, knowsAll, unknownRuns } from './savedIndex.known';
-import { bucketOf, deltaPath, hotPath, packPath, type SavedState } from './savedIndex.layout';
-import { fullGroupsOf, scopeId } from './store.helpers';
-import type { HomeserverState, IndexStore, ScopeKey, ScopesExport, UserHomeserver } from './store.types';
-import { buildTimeTable, cursorAt } from './timeTable';
-import type { IndexFileLock, IndexFiles } from './transport.types';
+} from './indexFile.ts';
+import { evictBelow } from './merge.ts';
+import type { Applied, Checks } from './savedIndex.apply.ts';
+import { newChecks } from './savedIndex.apply.ts';
+import { holdsRange, keptOf, knownOf, type KnownScopes, knowsAll, unknownRuns } from './savedIndex.known.ts';
+import { bucketOf, deltaPath, hotPath, packPath, type SavedState } from './savedIndex.layout.ts';
+import { fullGroupsOf, scopeId } from './store.helpers.ts';
+import type { HomeserverState, IndexStore, ScopeKey, ScopesExport, UserHomeserver } from './store.types.ts';
+import { buildTimeTable, cursorAt } from './timeTable.ts';
+import type { IndexFileLock, IndexFiles } from './transport.types.ts';
 
 // Saving the index: a writer's delta, and the fold that takes every file in and writes `hot` and the packs.
 

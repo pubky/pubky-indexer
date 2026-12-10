@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createCrawler } from './crawler';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -14,14 +14,14 @@ import {
   served,
   servedData,
   testDomain,
-} from './crawler.fixtures';
-import { CURSOR_ZERO } from './cursor';
-import type { Domain } from './domain.types';
-import { type FakeNetwork, isMarkCheck } from './fakeNetwork';
-import { HomeserverUnreachableError, InvalidIndexInputError } from './indexer.errors';
-import { createMemoryStore } from './memoryStore';
-import { settle } from './runtime.fixtures';
-import type { IndexerTransport } from './transport.types';
+} from './crawler.fixtures.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import type { Domain } from './domain.types.ts';
+import { type FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { HomeserverUnreachableError, InvalidIndexInputError } from './indexer.errors.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { settle } from './runtime.fixtures.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const MINUTE_MS = 60 * 1000;
 

@@ -10,9 +10,9 @@ import {
   socialNetwork,
   T0,
   withPartialActivity,
-} from './social.fixtures';
-import { buildSocialView, type SocialPost } from './social.view';
-import { tiesWith } from './ties';
+} from './social.fixtures.ts';
+import { buildSocialView, type SocialPost } from './social.view.ts';
+import { tiesWith } from './ties.ts';
 
 const network = socialNetwork();
 const { a1, b1, repost } = network.posts;

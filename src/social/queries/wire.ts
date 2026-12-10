@@ -1,8 +1,8 @@
 import { buildTag, buildUri } from 'pubky-social-specs';
-import { canonicalUri, socialV1Tree } from '../social.domain';
-import type { PostData, SocialTarget, UserData } from '../social.types';
-import type { SocialPost, SocialView, TagGroup } from '../social.view';
-import { limitOf, skipOf, UNBOUNDED } from './params';
+import { canonicalUri, socialV1Tree } from '../social.domain.ts';
+import type { PostData, SocialTarget, UserData } from '../social.types.ts';
+import type { SocialPost, SocialView, TagGroup } from '../social.view.ts';
+import { limitOf, skipOf, UNBOUNDED } from './params.ts';
 import type {
   PostCountsJson,
   PostDetailsJson,
@@ -11,7 +11,7 @@ import type {
   UserCountsJson,
   UserDetailsJson,
   UserViewJson,
-} from './queries.types';
+} from './queries.types.ts';
 
 // Shapes the view's records into the central indexer's JSON. Shared by every family, so a field is spelled once.
 

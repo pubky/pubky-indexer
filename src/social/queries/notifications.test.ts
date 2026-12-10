@@ -14,11 +14,11 @@ import {
   socialNetwork,
   T0,
   withPartialActivity,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { notifications } from './notifications';
-import { InvalidQueryError, UnavailableQueryError } from './queries.errors';
-import { isoOf } from './queries.types';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { notifications } from './notifications.ts';
+import { InvalidQueryError, UnavailableQueryError } from './queries.errors.ts';
+import { isoOf } from './queries.types.ts';
 
 const network = socialNetwork();
 const { a1, b1, repost, quote } = network.posts;

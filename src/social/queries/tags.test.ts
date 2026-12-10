@@ -14,10 +14,10 @@ import {
   type SocialFile,
   socialNetwork,
   T0,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { InvalidQueryError } from './queries.errors';
-import { hotTags } from './tags';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { InvalidQueryError } from './queries.errors.ts';
+import { hotTags } from './tags.ts';
 
 const view = buildSocialView(recordsOf(socialNetwork()));
 /** An hour after the network was written, so every tag is inside the trailing timeframes. */

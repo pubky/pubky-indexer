@@ -1,4 +1,4 @@
-import type { Domain } from './domain.types';
+import type { Domain } from './domain.types.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MICROS_PER_MS = BigInt(1000);

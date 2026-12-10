@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { type BrowserApis, createBrowserCoordination } from './browserCoordination';
-import { type Coordination, type CoordinationMessage, TAB_PROTOCOL } from './runtime.types';
-import { storeName } from './store.helpers';
+import { type BrowserApis, createBrowserCoordination } from './browserCoordination.ts';
+import { type Coordination, type CoordinationMessage, TAB_PROTOCOL } from './runtime.types.ts';
+import { storeName } from './store.helpers.ts';
 
 /** One browser's locks and channels, shared by the tabs that call `apis`. */
 function fakeBrowser() {

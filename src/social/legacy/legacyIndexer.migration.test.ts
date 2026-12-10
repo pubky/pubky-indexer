@@ -6,24 +6,24 @@
 // follow of theirs once, through one tree, and every link to them from people who did not move still resolves.
 import { buildFollow, buildPost, buildTag, buildUri, buildUser } from 'pubky-social-specs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { encodeJson, FakeNetwork } from '../../fakeNetwork';
-import { createMemoryStore } from '../../memoryStore';
-import { fakeTime } from '../../runtime.fixtures';
-import type { IndexerTransport } from '../../transport.types';
-import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, T0 } from '../social.fixtures';
-import type { SocialData } from '../social.types';
-import { expectNoViewMismatch } from '../social.view.fixtures';
-import { createSocialIndexer, type SocialIndexer } from '../socialIndexer';
-import { legacyFollow, legacyPath, legacyPost, legacyPostUri, legacyProfile, legacyTag } from './legacy.fixtures';
-import { legacySocialTree } from './legacyTree';
+import { encodeJson, FakeNetwork } from '../../fakeNetwork.ts';
+import { createMemoryStore } from '../../memoryStore.ts';
+import { fakeTime } from '../../runtime.fixtures.ts';
+import type { IndexerTransport } from '../../transport.types.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, T0 } from '../social.fixtures.ts';
+import type { SocialData } from '../social.types.ts';
+import { expectNoViewMismatch } from '../social.view.fixtures.ts';
+import { createSocialIndexer, type SocialIndexer } from '../socialIndexer.ts';
+import { legacyFollow, legacyPath, legacyPost, legacyPostUri, legacyProfile, legacyTag } from './legacy.fixtures.ts';
+import { legacySocialTree } from './legacyTree.ts';
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const DEBOUNCE = 250;
 
 /** Each update of every view is checked against a full build of the same records. */
-vi.mock('../social.view', async (importOriginal) => {
-  const { checkedUpdates } = await import('../social.view.fixtures');
-  return checkedUpdates(await importOriginal<typeof import('../social.view')>());
+vi.mock('../social.view.ts', async (importOriginal) => {
+  const { checkedUpdates } = await import('../social.view.fixtures.ts');
+  return checkedUpdates(await importOriginal<typeof import('../social.view.ts')>());
 });
 
 afterEach(expectNoViewMismatch);

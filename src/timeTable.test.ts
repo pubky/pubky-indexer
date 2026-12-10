@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { buildTimeTable, CLOCK_SKEW_MS, cursorAt, estimateMs, mergeClock, type TimeSample } from './timeTable';
+import { buildTimeTable, CLOCK_SKEW_MS, cursorAt, estimateMs, mergeClock, type TimeSample } from './timeTable.ts';
 
 const NOW = 10_000_000;
 const HOUR = 60 * 60 * 1000;

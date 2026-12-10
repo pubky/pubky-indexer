@@ -1,9 +1,9 @@
 // @vitest-environment node
 import type { BuiltPost } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { ALICE, BRAN, CLEO, DAY_MS, DION, HOUR_MS, recordsOf, socialNetwork, T0 } from '../social.fixtures';
-import { buildSocialView, type SocialView } from '../social.view';
-import { bootstrap } from './bootstrap';
+import { ALICE, BRAN, CLEO, DAY_MS, DION, HOUR_MS, recordsOf, socialNetwork, T0 } from '../social.fixtures.ts';
+import { buildSocialView, type SocialView } from '../social.view.ts';
+import { bootstrap } from './bootstrap.ts';
 
 const network = socialNetwork();
 const { a1, b1, repost, quote, article, image, collection } = network.posts;

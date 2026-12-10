@@ -18,9 +18,9 @@ import {
   withAuthor,
   withPartialActivity,
   withProfile,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries.errors';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries.errors.ts';
 import {
   ingest,
   userCounts,
@@ -30,7 +30,7 @@ import {
   type UserStreamParams,
   userTaggers,
   userTags,
-} from './users';
+} from './users.ts';
 
 const records = recordsOf(socialNetwork());
 const view = buildSocialView(records);

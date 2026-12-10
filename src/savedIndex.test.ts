@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { type Schedule, timerSchedule } from './concurrency';
-import { createCrawler } from './crawler';
+import { type Schedule, timerSchedule } from './concurrency.ts';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -16,22 +16,22 @@ import {
   taggedDomain,
   TAGS,
   testDomain,
-} from './crawler.fixtures';
-import type { Crawler, StoreChange } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import type { Domain } from './domain.types';
-import { contactEpoch, restoreEpoch } from './epoch';
-import { FakeIndexFiles, FakeNetwork, isMarkCheck } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { HomeserverUnreachableError, IndexFileLockedError, RateLimitedError } from './indexer.errors';
-import type { Cursor, Entry, Run } from './indexer.types';
-import { decodeIndexFile, encodeIndexFile, type IndexFileModel, type ReviveData } from './indexFile';
-import { createIndexSealer } from './indexSealer';
-import { isFirstRead } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { mergeRuns } from './merge';
-import { fakeTime, settle } from './runtime.fixtures';
-import { createSavedIndexDriver } from './runtime.saved';
+} from './crawler.fixtures.ts';
+import type { Crawler, StoreChange } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import type { Domain } from './domain.types.ts';
+import { contactEpoch, restoreEpoch } from './epoch.ts';
+import { FakeIndexFiles, FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { HomeserverUnreachableError, IndexFileLockedError, RateLimitedError } from './indexer.errors.ts';
+import type { Cursor, Entry, Run } from './indexer.types.ts';
+import { decodeIndexFile, encodeIndexFile, type IndexFileModel, type ReviveData } from './indexFile.ts';
+import { createIndexSealer } from './indexSealer.ts';
+import { isFirstRead } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { mergeRuns } from './merge.ts';
+import { fakeTime, settle } from './runtime.fixtures.ts';
+import { createSavedIndexDriver } from './runtime.saved.ts';
 import {
   DEFAULT_RUNTIME_OPTIONS,
   INDEX_FILE_TIMEOUT_MS,
@@ -39,9 +39,9 @@ import {
   type IndexSealer,
   type RuntimeOptions,
   SYNC_INTERVAL_MS,
-} from './runtime.types';
-import { createSavedIndex, type LoadOutcome, type SavedIndex, type SavedIndexLimits } from './savedIndex';
-import { type KnownScopes, knowsAll } from './savedIndex.known';
+} from './runtime.types.ts';
+import { createSavedIndex, type LoadOutcome, type SavedIndex, type SavedIndexLimits } from './savedIndex.ts';
+import { type KnownScopes, knowsAll } from './savedIndex.known.ts';
 import {
   bucketOf,
   deleteSavedIndex,
@@ -52,10 +52,10 @@ import {
   packPath,
   parseState,
   stateKey,
-} from './savedIndex.layout';
-import { scopeId } from './store.helpers';
-import type { HighWater, IndexStore, MarkVerdict, ScopeKey } from './store.types';
-import type { IndexerTransport, IndexFiles, ReadEventsRequest } from './transport.types';
+} from './savedIndex.layout.ts';
+import { scopeId } from './store.helpers.ts';
+import type { HighWater, IndexStore, MarkVerdict, ScopeKey } from './store.types.ts';
+import type { IndexerTransport, IndexFiles, ReadEventsRequest } from './transport.types.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const PATHS: Record<string, string[]> = { [GRAPH]: [FOLLOWS], [ACTIVITY]: [POSTS, TAGS] };

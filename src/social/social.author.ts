@@ -1,10 +1,10 @@
 import { idMicros } from 'pubky-social-specs';
-import { compareCursors } from '../cursor';
-import type { Cursor, RecordEntry } from '../indexer.types';
-import type { TimeSample } from '../timeTable';
-import { socialV1Tree } from './social.domain';
-import type { AuthorRecords, SocialData, SocialTarget, SocialTree, TagData, UserData } from './social.types';
-import type { SocialFile, SocialPost } from './social.view';
+import { compareCursors } from '../cursor.ts';
+import type { Cursor, RecordEntry } from '../indexer.types.ts';
+import type { TimeSample } from '../timeTable.ts';
+import { socialV1Tree } from './social.domain.ts';
+import type { AuthorRecords, SocialData, SocialTarget, SocialTree, TagData, UserData } from './social.types.ts';
+import type { SocialFile, SocialPost } from './social.view.ts';
 
 export const NONE: readonly never[] = Object.freeze([]);
 const NO_RECORDS: ReadonlyMap<string, RecordEntry<SocialData>> = new Map();

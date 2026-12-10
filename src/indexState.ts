@@ -1,4 +1,4 @@
-import type { RuntimeStatus } from './runtime.types';
+import type { RuntimeStatus } from './runtime.types.ts';
 
 /**
  * The index in one word, for a person:

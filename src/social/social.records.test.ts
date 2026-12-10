@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry, MergedRuns } from '../indexer.types';
-import { scopeState } from '../store.helpers';
-import { createSocialDomain } from './social.domain';
-import { recordsOf, socialNetwork } from './social.fixtures';
-import { authorRecords, authorRecordsInSlices, type Loaded } from './social.records';
-import type { AuthorRecords, SocialData } from './social.types';
+import type { Entry, MergedRuns } from '../indexer.types.ts';
+import { scopeState } from '../store.helpers.ts';
+import { createSocialDomain } from './social.domain.ts';
+import { recordsOf, socialNetwork } from './social.fixtures.ts';
+import { authorRecords, authorRecordsInSlices, type Loaded } from './social.records.ts';
+import type { AuthorRecords, SocialData } from './social.types.ts';
 
 const domain = createSocialDomain();
 

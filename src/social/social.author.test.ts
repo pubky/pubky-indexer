@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type AuthorPart, authorPartInSlices, authorPartOf } from './social.author';
-import { recordsOf, socialNetwork } from './social.fixtures';
-import type { AuthorRecords } from './social.types';
+import { type AuthorPart, authorPartInSlices, authorPartOf } from './social.author.ts';
+import { recordsOf, socialNetwork } from './social.fixtures.ts';
+import type { AuthorRecords } from './social.types.ts';
 
 /** What a part answers with, its index aside: two parts that agree on this give the same view. */
 const answers = (part: AuthorPart) => ({

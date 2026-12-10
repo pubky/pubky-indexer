@@ -2,12 +2,12 @@
 // imports no dependency. The IndexedDB store, on Dexie, is `./idb`; the social domain `./social`, and the older social
 // tree `./social/legacy`.
 
-export { type Activity, ACTIVITY_SECONDS, type ActivityCounts, type ActivitySample } from './activity';
-export { browserApis, type BrowserCoordination, createBrowserCoordination } from './browserCoordination';
-export type { HomeserverFacts, MissingReason, MissingUser } from './crawler.facts';
-export type { Count, Crawler, CrawlerOptions, StepCount, StorageUse, StoreChange } from './crawler.types';
-export type { Domain } from './domain.types';
-export { createIndexerRuntime } from './indexer';
+export { type Activity, ACTIVITY_SECONDS, type ActivityCounts, type ActivitySample } from './activity.ts';
+export { browserApis, type BrowserCoordination, createBrowserCoordination } from './browserCoordination.ts';
+export type { HomeserverFacts, MissingReason, MissingUser } from './crawler.facts.ts';
+export type { Count, Crawler, CrawlerOptions, StepCount, StorageUse, StoreChange } from './crawler.types.ts';
+export type { Domain } from './domain.types.ts';
+export { createIndexerRuntime } from './indexer.ts';
 export {
   HomeserverUnreachableError,
   IndexerAbortedError,
@@ -18,10 +18,10 @@ export {
   InvalidIndexInputError,
   RateLimitedError,
   StorageRefusedError,
-} from './indexer.errors';
-export type { Cursor } from './indexer.types';
-export { INDEX_FILE_VERSION } from './indexFile';
-export { createIndexSealer } from './indexSealer';
+} from './indexer.errors.ts';
+export type { Cursor } from './indexer.types.ts';
+export { INDEX_FILE_VERSION } from './indexFile.ts';
+export { createIndexSealer } from './indexSealer.ts';
 export {
   type IndexState,
   indexState,
@@ -32,10 +32,10 @@ export {
   tagsArriving,
   tagsMayGrow,
   type ViewedStatus,
-} from './indexState';
-export type { MainThread } from './mainThread';
-export { createMemoryStore } from './memoryStore';
-export { type IndexEvent, type IndexEventKind, LOG_CAPACITY, type LogEntry, type LogEntryOf } from './runtime.log';
+} from './indexState.ts';
+export type { MainThread } from './mainThread.ts';
+export { createMemoryStore } from './memoryStore.ts';
+export { type IndexEvent, type IndexEventKind, LOG_CAPACITY, type LogEntry, type LogEntryOf } from './runtime.log.ts';
 export type {
   Coordination,
   CoordinationMessage,
@@ -49,9 +49,9 @@ export type {
   RuntimeStatus,
   RuntimeStatusJson,
   SavedIndexStatus,
-} from './runtime.types';
-export { TAB_PROTOCOL } from './runtime.types';
-export { deleteSavedIndex } from './savedIndex.layout';
-export { STORE_GENERATION, storeName, storeNames } from './store.helpers';
-export type { IndexStore, MarkVerdict, Visit } from './store.types';
-export type { IndexerTransport, IndexFileLock, IndexFiles, ResolvedHomeserver } from './transport.types';
+} from './runtime.types.ts';
+export { TAB_PROTOCOL } from './runtime.types.ts';
+export { deleteSavedIndex } from './savedIndex.layout.ts';
+export { STORE_GENERATION, storeName, storeNames } from './store.helpers.ts';
+export type { IndexStore, MarkVerdict, Visit } from './store.types.ts';
+export type { IndexerTransport, IndexFileLock, IndexFiles, ResolvedHomeserver } from './transport.types.ts';

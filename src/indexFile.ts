@@ -1,11 +1,11 @@
-import { yieldIfSpent } from './concurrency';
-import { formatCursor, parseCursor } from './cursor';
-import { type Epoch, isEpoch } from './epoch';
-import { shortHash } from './hash';
-import { IndexerError } from './indexer.errors';
-import type { Cursor, Entry, RecordEntry, Run } from './indexer.types';
-import { validateRun } from './run';
-import type { HighWater, MarkEvent, UserHomeserver } from './store.types';
+import { yieldIfSpent } from './concurrency.ts';
+import { formatCursor, parseCursor } from './cursor.ts';
+import { type Epoch, isEpoch } from './epoch.ts';
+import { shortHash } from './hash.ts';
+import { IndexerError } from './indexer.errors.ts';
+import type { Cursor, Entry, RecordEntry, Run } from './indexer.types.ts';
+import { validateRun } from './run.ts';
+import type { HighWater, MarkEvent, UserHomeserver } from './store.types.ts';
 
 // A saved index file: gzipped JSON, positional and compact. Layout, version 6:
 // [6, kind, writer, writtenAt, seed, hops, windowDays, keys, members, homeservers, runs, extra]

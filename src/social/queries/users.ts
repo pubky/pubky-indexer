@@ -1,6 +1,6 @@
-import type { UserData } from '../social.types';
-import type { SocialView } from '../social.view';
-import { inScope, isCrawled, REACHES, reachOf } from './graph';
+import type { UserData } from '../social.types.ts';
+import type { SocialView } from '../social.view.ts';
+import { inScope, isCrawled, REACHES, reachOf } from './graph.ts';
 import {
   compareText,
   foldLabel,
@@ -13,9 +13,9 @@ import {
   TIMEFRAMES,
   type TimeWindow,
   windowOf,
-} from './params';
-import { hintsOf, profileOrNotFound, userHint } from './presence';
-import { InvalidQueryError, UnavailableQueryError } from './queries.errors';
+} from './params.ts';
+import { hintsOf, profileOrNotFound, userHint } from './presence.ts';
+import { InvalidQueryError, UnavailableQueryError } from './queries.errors.ts';
 import {
   type Answer,
   exact,
@@ -31,7 +31,7 @@ import {
   type UserDetailsJson,
   type UserViewJson,
   withMore,
-} from './queries.types';
+} from './queries.types.ts';
 import {
   epochOf,
   tagDetailsJson,
@@ -42,7 +42,7 @@ import {
   userUri,
   userViewJson,
   viewerTagUri,
-} from './wire';
+} from './wire.ts';
 
 export interface UserRef {
   user_id: string;

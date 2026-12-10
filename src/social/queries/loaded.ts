@@ -1,5 +1,5 @@
-import type { SocialView } from '../social.view';
-import { isoOf } from './queries.types';
+import type { SocialView } from '../social.view.ts';
+import { isoOf } from './queries.types.ts';
 
 // Where loaded histories start, for answers sorted by time that merge several authors' items.
 

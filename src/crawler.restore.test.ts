@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -14,18 +14,18 @@ import {
   served,
   servedData,
   testDomain,
-} from './crawler.fixtures';
-import { MAX_CURSOR } from './cursor';
-import { restoreEpoch } from './epoch';
-import { FakeNetwork, isMarkCheck } from './fakeNetwork';
-import type { Entry } from './indexer.types';
-import { encodeIndexFile } from './indexFile';
-import { createMemoryStore } from './memoryStore';
-import { createSavedIndex } from './savedIndex';
-import { folderOf, hotPath } from './savedIndex.layout';
-import { scopeId } from './store.helpers';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport, ReadEventsRequest } from './transport.types';
+} from './crawler.fixtures.ts';
+import { MAX_CURSOR } from './cursor.ts';
+import { restoreEpoch } from './epoch.ts';
+import { FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import type { Entry } from './indexer.types.ts';
+import { encodeIndexFile } from './indexFile.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createSavedIndex } from './savedIndex.ts';
+import { folderOf, hotPath } from './savedIndex.layout.ts';
+import { scopeId } from './store.helpers.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport, ReadEventsRequest } from './transport.types.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 

@@ -1,24 +1,24 @@
-import { type ActivityCounts, whileOpen } from './activity';
-import { mapLimit, type RequestGate, type Schedule, throwIfAborted, withDeadline } from './concurrency';
-import { type Counter, type OperationContext } from './crawler.context';
-import type { Facts } from './crawler.facts';
-import type { CrawlerOptions } from './crawler.types';
-import type { Domain } from './domain.types';
-import { isHistory } from './history';
+import { type ActivityCounts, whileOpen } from './activity.ts';
+import { mapLimit, type RequestGate, type Schedule, throwIfAborted, withDeadline } from './concurrency.ts';
+import { type Counter, type OperationContext } from './crawler.context.ts';
+import type { Facts } from './crawler.facts.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import { isHistory } from './history.ts';
 import {
   HomeserverUnreachableError,
   IndexerAbortedError,
   InvalidIndexInputError,
   RateLimitedError,
   RequestTimeoutError,
-} from './indexer.errors';
-import type { Entry, MergedRuns, RecordEntry, Run } from './indexer.types';
-import type { ReadPage } from './paging';
-import { readScopesOf } from './readScopes';
-import { markOf } from './store.helpers';
-import type { IndexStore, ScopeKey, StoreBatch } from './store.types';
-import { isOnTime, type TimeSample } from './timeTable';
-import type { AuthoredStreamEvent, IndexerTransport } from './transport.types';
+} from './indexer.errors.ts';
+import type { Entry, MergedRuns, RecordEntry, Run } from './indexer.types.ts';
+import type { ReadPage } from './paging.ts';
+import { readScopesOf } from './readScopes.ts';
+import { markOf } from './store.helpers.ts';
+import type { IndexStore, ScopeKey, StoreBatch } from './store.types.ts';
+import { isOnTime, type TimeSample } from './timeTable.ts';
+import type { AuthoredStreamEvent, IndexerTransport } from './transport.types.ts';
 
 const BACKOFF_BASE_MS = 60 * 1000;
 const BACKOFF_MAX_MS = 30 * 60 * 1000;

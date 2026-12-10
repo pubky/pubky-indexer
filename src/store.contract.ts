@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { IndexerError, InvalidIndexInputError } from './indexer.errors';
-import type { Cursor, Entry, Run, RunMeta } from './indexer.types';
-import { compactRuns, evictBelow, mergeRuns } from './merge';
-import { GENERATED_META, int, randomCase, seeded, shuffled } from './merge.generators';
-import { readScopesOf } from './readScopes';
-import { comparePaths } from './run';
-import { scopeId } from './store.helpers';
+import { IndexerError, InvalidIndexInputError } from './indexer.errors.ts';
+import type { Cursor, Entry, Run, RunMeta } from './indexer.types.ts';
+import { compactRuns, evictBelow, mergeRuns } from './merge.ts';
+import { GENERATED_META, int, randomCase, seeded, shuffled } from './merge.generators.ts';
+import { readScopesOf } from './readScopes.ts';
+import { comparePaths } from './run.ts';
+import { scopeId } from './store.helpers.ts';
 import {
   type Committed,
   EMPTY_HOMESERVER_STATE,
@@ -17,7 +17,7 @@ import {
   type UnfilledAfter,
   type UnfilledPage,
   type Visit,
-} from './store.types';
+} from './store.types.ts';
 
 // Test-only: the behavior every `IndexStore` must have, registered once per implementation.
 

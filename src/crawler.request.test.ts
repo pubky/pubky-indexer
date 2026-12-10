@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createRequestGate, type RequestGate, timerSchedule } from './concurrency';
-import { contextOf } from './crawler.context';
-import { createFacts } from './crawler.facts';
-import { NOW, type Post, postPath, testDomain } from './crawler.fixtures';
-import { createRequests } from './crawler.request';
-import { DEFAULT_CRAWLER_OPTIONS } from './crawler.types';
-import { FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError } from './indexer.errors';
-import type { RecordEntry } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
+import { createRequestGate, type RequestGate, timerSchedule } from './concurrency.ts';
+import { contextOf } from './crawler.context.ts';
+import { createFacts } from './crawler.facts.ts';
+import { NOW, type Post, postPath, testDomain } from './crawler.fixtures.ts';
+import { createRequests } from './crawler.request.ts';
+import { DEFAULT_CRAWLER_OPTIONS } from './crawler.types.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import type { RecordEntry } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
 
 const RECORD: RecordEntry<Post> = { kind: 'record', path: postPath(1000), cursor: BigInt(1) };
 

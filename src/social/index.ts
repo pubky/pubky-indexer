@@ -8,12 +8,12 @@ export {
   capabilityFor,
   type CapabilityId,
   isCapabilityId,
-} from './capabilities';
-export type { NexusRequest, NexusResponse } from './nexusRouter';
-export { postKnownAbsent } from './queries/presence';
-export { InvalidQueryError, UnavailableQueryError } from './queries/queries.errors';
-export type { MoreHint } from './queries/queries.types';
-export { createSocialDomain, SOCIAL_ACTIVITY } from './social.domain';
+} from './capabilities.ts';
+export type { NexusRequest, NexusResponse } from './nexusRouter.ts';
+export { postKnownAbsent } from './queries/presence.ts';
+export { InvalidQueryError, UnavailableQueryError } from './queries/queries.errors.ts';
+export type { MoreHint } from './queries/queries.types.ts';
+export { createSocialDomain, SOCIAL_ACTIVITY } from './social.domain.ts';
 export type {
   FeedName,
   FeedStats,
@@ -27,9 +27,9 @@ export type {
   SocialStats,
   SocialStatsSummary,
   VisitKindStats,
-} from './social.stats';
-export type { AuthorRecords, Membership, SocialData, UserData } from './social.types';
-export { buildSocialView, type History, type SocialPost, type SocialView } from './social.view';
+} from './social.stats.ts';
+export type { AuthorRecords, Membership, SocialData, UserData } from './social.types.ts';
+export { buildSocialView, type History, type SocialPost, type SocialView } from './social.view.ts';
 export {
   type BackfillOutcome,
   createSocialIndexer,
@@ -37,5 +37,5 @@ export {
   type SocialDiagnostics,
   type SocialIndexer,
   type SocialIndexerParams,
-} from './socialIndexer';
-export { type Interaction, type Ties, tiesWith, type TieTag } from './ties';
+} from './socialIndexer.ts';
+export { type Interaction, type Ties, tiesWith, type TieTag } from './ties.ts';

@@ -1,5 +1,5 @@
-import { assertRange, compareCursors } from './cursor';
-import type { Coverage, Cursor, Range, Run } from './indexer.types';
+import { assertRange, compareCursors } from './cursor.ts';
+import type { Coverage, Cursor, Range, Run } from './indexer.types.ts';
 
 /** Sorts the ranges and merges overlapping and adjacent ones: `(a, b]` and `(b, c]` become `(a, c]`. */
 export function normalizeCoverage(ranges: readonly Range[]): Coverage {

@@ -15,7 +15,7 @@ import {
   STOPPED,
   stopRun,
   type Work,
-} from './runtime.state';
+} from './runtime.state.ts';
 
 /** A run of alice that leads, nothing due and nothing running, with `patch` applied. */
 const crawling = (patch: Partial<RunState> = {}): RunState => ({

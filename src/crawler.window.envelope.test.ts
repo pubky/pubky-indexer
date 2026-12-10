@@ -4,10 +4,10 @@
 // window starts at the newest write the envelope of dates (`timeTable.ts`) places before its start, and a person whose
 // last dated record read is still inside the window reads on below it.
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
-import { DAY_MS, FOLLOWS, NOW, type Post, POSTS, taggedDomain, TAGS } from './crawler.fixtures';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
+import { createCrawler } from './crawler.ts';
+import { DAY_MS, FOLLOWS, NOW, type Post, POSTS, taggedDomain, TAGS } from './crawler.fixtures.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
 
 const HOUR_MS = DAY_MS / 24;
 const SEED = 'seed';

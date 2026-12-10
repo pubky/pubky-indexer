@@ -1,4 +1,4 @@
-import { IndexerAbortedError, RateLimitedError, RequestTimeoutError } from './indexer.errors';
+import { IndexerAbortedError, RateLimitedError, RequestTimeoutError } from './indexer.errors.ts';
 
 /** Runs `callback` after `ms` and returns the function that cancels it. */
 export type Schedule = (callback: () => void, ms: number) => () => void;

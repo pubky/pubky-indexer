@@ -1,8 +1,8 @@
 import { expect } from 'vitest';
-import type { Cursor, RecordEntry } from '../indexer.types';
-import { socialV1Tree } from './social.domain';
-import type { AuthorRecords, SocialData, SocialTarget } from './social.types';
-import type * as ViewModule from './social.view';
+import type { Cursor, RecordEntry } from '../indexer.types.ts';
+import { socialV1Tree } from './social.domain.ts';
+import type { AuthorRecords, SocialData, SocialTarget } from './social.types.ts';
+import type * as ViewModule from './social.view.ts';
 
 type SocialView = ViewModule.SocialView;
 

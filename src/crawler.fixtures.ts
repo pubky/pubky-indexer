@@ -1,12 +1,12 @@
-import type { Schedule } from './concurrency';
-import { createCrawler } from './crawler';
-import type { CrawlerOptions } from './crawler.types';
-import type { Domain } from './domain.types';
-import { contentHash, FakeNetwork } from './fakeNetwork';
-import type { Cursor } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+import type { Schedule } from './concurrency.ts';
+import { createCrawler } from './crawler.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import { contentHash, FakeNetwork } from './fakeNetwork.ts';
+import type { Cursor } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 // Test-only: a small social domain and a crawler wired to the fake network with a controllable clock.
 

@@ -1,4 +1,4 @@
-import type { IndexEvent } from './runtime.log';
+import type { IndexEvent } from './runtime.log.ts';
 
 // What the crawler learns about homeservers and users as it goes, kept in memory for this session: the store keeps no
 // read times. Requests only overwrite fixed slots here; events go out when a homeserver changes state.

@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
-import { ACTIVITY, DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, taggedDomain, TAGS } from './crawler.fixtures';
-import type { CrawlerOptions } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
+import { createCrawler } from './crawler.ts';
+import { ACTIVITY, DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, taggedDomain, TAGS } from './crawler.fixtures.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
 
 const TAG = new TextEncoder().encode(JSON.stringify({ text: 'tag' }));
 

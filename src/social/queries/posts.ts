@@ -1,8 +1,8 @@
-import type { SocialTarget } from '../social.types';
-import type { SocialView } from '../social.view';
-import { foldLabel, limitOf, skipOf } from './params';
-import { hintsOf, postHint, postOrNotFound } from './presence';
-import { InvalidQueryError } from './queries.errors';
+import type { SocialTarget } from '../social.types.ts';
+import type { SocialView } from '../social.view.ts';
+import { foldLabel, limitOf, skipOf } from './params.ts';
+import { hintsOf, postHint, postOrNotFound } from './presence.ts';
+import { InvalidQueryError } from './queries.errors.ts';
 import {
   type Answer,
   exact,
@@ -13,7 +13,7 @@ import {
   type TagDetailsJson,
   type TaggersJson,
   withMore,
-} from './queries.types';
+} from './queries.types.ts';
 import {
   parsePostKey,
   postDetailsJson,
@@ -23,7 +23,7 @@ import {
   tagPageOf,
   type TagPageParams,
   viewerTagUri,
-} from './wire';
+} from './wire.ts';
 
 export interface PostRef {
   author_id: string;

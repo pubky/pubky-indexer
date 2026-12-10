@@ -1,4 +1,4 @@
-import type { Count, CrawlProgress } from './crawler.types';
+import type { Count, CrawlProgress } from './crawler.types.ts';
 
 /**
  * One hop of a scope sync: its users, fixed when it starts, and those whose graph, and whose window, was read; `partial`

@@ -1,9 +1,9 @@
-import type { SocialView } from '../social.view';
-import { scopeMergeNote } from './loaded';
-import { compareText, limitOf, page, skipOf } from './params';
-import { UnavailableQueryError } from './queries.errors';
-import { type Answer, noteOf, type NotificationJson, type QueryContext, scoped } from './queries.types';
-import { postUriIn } from './wire';
+import type { SocialView } from '../social.view.ts';
+import { scopeMergeNote } from './loaded.ts';
+import { compareText, limitOf, page, skipOf } from './params.ts';
+import { UnavailableQueryError } from './queries.errors.ts';
+import { type Answer, noteOf, type NotificationJson, type QueryContext, scoped } from './queries.types.ts';
+import { postUriIn } from './wire.ts';
 
 export interface NotificationsParams {
   user_id: string;

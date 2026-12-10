@@ -1,10 +1,10 @@
 import { idMicros } from 'pubky-social-specs';
-import type { UserData } from '../social.types';
-import type { SocialPost, SocialView } from '../social.view';
-import { isCrawled } from './graph';
-import { NotFoundQueryError } from './queries.errors';
-import type { MoreHint } from './queries.types';
-import { postKeyOf } from './wire';
+import type { UserData } from '../social.types.ts';
+import type { SocialPost, SocialView } from '../social.view.ts';
+import { isCrawled } from './graph.ts';
+import { NotFoundQueryError } from './queries.errors.ts';
+import type { MoreHint } from './queries.types.ts';
+import { postKeyOf } from './wire.ts';
 
 // Whether something the view lacks is absent or only not loaded yet.
 

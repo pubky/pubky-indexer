@@ -2,7 +2,7 @@
 import v8 from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
+import { createCrawler } from './crawler.ts';
 import {
   ACTIVITY,
   DAY_MS,
@@ -14,14 +14,14 @@ import {
   taggedDomain,
   TAGS,
   testDomain,
-} from './crawler.fixtures';
-import type { HydrateResult } from './crawler.types';
-import { FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError } from './indexer.errors';
-import type { Entry, Run } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+} from './crawler.fixtures.ts';
+import type { HydrateResult } from './crawler.types.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import type { Entry, Run } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 

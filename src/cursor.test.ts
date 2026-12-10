@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { assertRange, compareCursors, CURSOR_ZERO, formatCursor, MAX_CURSOR, parseCursor } from './cursor';
-import { InvalidIndexInputError } from './indexer.errors';
+import { assertRange, compareCursors, CURSOR_ZERO, formatCursor, MAX_CURSOR, parseCursor } from './cursor.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
 
 const MALFORMED = ['', '-1', '+1', '01', '1.0', ' 1', '1e3', '0x10', '1_000', '\u0661', '18446744073709551616'];
 

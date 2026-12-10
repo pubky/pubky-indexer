@@ -1,4 +1,4 @@
-import type { History, SocialPost, SocialView } from './social.view';
+import type { History, SocialPost, SocialView } from './social.view.ts';
 
 // What the records in view say ties the seed to other people: the follow, who in the network follows them, and the
 // seed's own posts and tags that reach them. Read from the seed's records alone, so what the other person's records

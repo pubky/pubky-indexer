@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CAPABILITIES, capabilityFor, isCapabilityId } from './capabilities';
-import { createNexusRouter, type NexusRequest, type NexusResponse } from './nexusRouter';
-import { UnavailableQueryError } from './queries/queries.errors';
-import type { QueryContext } from './queries/queries.types';
-import { createSocialQueries } from './queries/socialQueries';
-import { ALICE, BRAN, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures';
-import { buildSocialView } from './social.view';
+import { CAPABILITIES, capabilityFor, isCapabilityId } from './capabilities.ts';
+import { createNexusRouter, type NexusRequest, type NexusResponse } from './nexusRouter.ts';
+import { UnavailableQueryError } from './queries/queries.errors.ts';
+import type { QueryContext } from './queries/queries.types.ts';
+import { createSocialQueries } from './queries/socialQueries.ts';
+import { ALICE, BRAN, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures.ts';
+import { buildSocialView } from './social.view.ts';
 
 const NEXUS = 'https://nexus.staging.pubky.app/v1';
 const network = socialNetwork();

@@ -1,15 +1,15 @@
-import { mapLimit, timerSchedule, yieldIfSpent, yieldToBrowser } from './concurrency';
-import { contextOf, type OperationContext } from './crawler.context';
-import type { Facts } from './crawler.facts';
-import type { Requests } from './crawler.request';
-import type { Count, CrawlerOptions, HydrateResult, StoreChange } from './crawler.types';
-import type { Domain } from './domain.types';
-import { readHeld } from './held';
-import { isHistory } from './history';
-import { HomeserverUnreachableError } from './indexer.errors';
-import type { Run } from './indexer.types';
-import { leavesFiles, scopeId, scopeOf } from './store.helpers';
-import type { IndexStore, ScopeKey, StoreBatch, UnfilledAfter, UnfilledRecord } from './store.types';
+import { mapLimit, timerSchedule, yieldIfSpent, yieldToBrowser } from './concurrency.ts';
+import { contextOf, type OperationContext } from './crawler.context.ts';
+import type { Facts } from './crawler.facts.ts';
+import type { Requests } from './crawler.request.ts';
+import type { Count, CrawlerOptions, HydrateResult, StoreChange } from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import { readHeld } from './held.ts';
+import { isHistory } from './history.ts';
+import { HomeserverUnreachableError } from './indexer.errors.ts';
+import type { Run } from './indexer.types.ts';
+import { leavesFiles, scopeId, scopeOf } from './store.helpers.ts';
+import type { IndexStore, ScopeKey, StoreBatch, UnfilledAfter, UnfilledRecord } from './store.types.ts';
 
 /**
  * A fill commits its files in batches of this many, or what arrived this long after the first, on the main thread's own

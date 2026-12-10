@@ -1,4 +1,4 @@
-import type { CapabilityId } from '../capabilities';
+import type { CapabilityId } from '../capabilities.ts';
 
 /**
  * How far an answer can be trusted. `exact`: a global index would say the same. `scope`: correct for what the

@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
-import { ACTIVITY, DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, servedData, testDomain } from './crawler.fixtures';
-import type { CrawlerOptions } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
-import type { IndexerTransport } from './transport.types';
+import { createCrawler } from './crawler.ts';
+import { ACTIVITY, DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, servedData, testDomain } from './crawler.fixtures.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 /**
  * alice follows quiet, who posted daily for 40 days, and mover, who posted daily for `days` days and then wrote copies

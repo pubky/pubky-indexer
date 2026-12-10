@@ -12,11 +12,11 @@ import {
   T0,
   withAuthor,
   withPartialActivity,
-} from '../social.fixtures';
-import { buildSocialView } from '../social.view';
-import { postStreamKeys, type PostStreamParams } from './postStream';
-import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries.errors';
-import { isoOf } from './queries.types';
+} from '../social.fixtures.ts';
+import { buildSocialView } from '../social.view.ts';
+import { postStreamKeys, type PostStreamParams } from './postStream.ts';
+import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries.errors.ts';
+import { isoOf } from './queries.types.ts';
 
 const network = socialNetwork();
 const { a1, b1, repost, quote, article, image, collection } = network.posts;

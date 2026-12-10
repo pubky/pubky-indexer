@@ -1,13 +1,13 @@
-import { CURSOR_ZERO } from './cursor';
+import { CURSOR_ZERO } from './cursor.ts';
 import {
   HomeserverUnreachableError,
   IndexFileLockedError,
   IndexFileLockLostError,
   InvalidIndexInputError,
   RateLimitedError,
-} from './indexer.errors';
-import type { Cursor, StreamEvent } from './indexer.types';
-import { comparePaths } from './run';
+} from './indexer.errors.ts';
+import type { Cursor, StreamEvent } from './indexer.types.ts';
+import { comparePaths } from './run.ts';
 import type {
   AuthoredStreamEvent,
   GetPublicRequest,
@@ -16,7 +16,7 @@ import type {
   IndexFiles,
   ReadEventsRequest,
   ResolvedHomeserver,
-} from './transport.types';
+} from './transport.types.ts';
 
 // Test-only: a scripted set of homeservers with the event stream semantics the crawler relies on.
 

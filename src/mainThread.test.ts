@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { mainThread, watchMainThread } from './mainThread';
+import { mainThread, watchMainThread } from './mainThread.ts';
 
 /** The browser's observer as far as long tasks go: the test hands it entries. */
 class FakeObserver {

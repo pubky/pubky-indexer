@@ -1,7 +1,7 @@
-import { CURSOR_ZERO } from './cursor';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Cursor } from './indexer.types';
-import type { AuthoredStreamEvent } from './transport.types';
+import { CURSOR_ZERO } from './cursor.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Cursor } from './indexer.types.ts';
+import type { AuthoredStreamEvent } from './transport.types.ts';
 
 /** One stream request for a batch: per user the cursor to read after (before, when `reverse`). */
 export type ReadPage = (

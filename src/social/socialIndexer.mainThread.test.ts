@@ -5,20 +5,20 @@
 // hop-2 bot's. Work is counted, not timed (`workCount.fixtures.ts`), so the verdict is the same on any machine.
 import { buildFollow, buildPost, buildTag, buildUri, buildUser } from 'pubky-social-specs';
 import { describe, expect, it, vi } from 'vitest';
-import { FakeNetwork } from '../fakeNetwork';
-import { createMemoryStore } from '../memoryStore';
-import type { IndexStore, ScopeKey } from '../store.types';
-import type { IndexerTransport } from '../transport.types';
-import { answersInTasks, LONG_TASK_OPS, workPerTurn } from '../workCount.fixtures';
-import { createSocialDomain } from './social.domain';
-import { blake3Hash } from './social.fixtures';
-import type { SocialData } from './social.types';
-import { createSocialIndexer } from './socialIndexer';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import type { IndexStore, ScopeKey } from '../store.types.ts';
+import type { IndexerTransport } from '../transport.types.ts';
+import { answersInTasks, LONG_TASK_OPS, workPerTurn } from '../workCount.fixtures.ts';
+import { createSocialDomain } from './social.domain.ts';
+import { blake3Hash } from './social.fixtures.ts';
+import type { SocialData } from './social.types.ts';
+import { createSocialIndexer } from './socialIndexer.ts';
 
 /** Turns the index's slicing off, for the run that shows the bound catches a task left whole. */
 const slicing = vi.hoisted(() => ({ off: false }));
-vi.mock('../concurrency', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../concurrency')>();
+vi.mock('../concurrency.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../concurrency.ts')>();
   return { ...actual, yieldIfSpent: () => (slicing.off ? Promise.resolve() : actual.yieldIfSpent()) };
 });
 

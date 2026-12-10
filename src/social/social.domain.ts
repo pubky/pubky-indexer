@@ -12,11 +12,11 @@ import {
   tryDecodeObject,
   type User,
 } from 'pubky-social-specs';
-import type { LeafRequest } from '../crawler.types';
-import type { BodyNeed, Domain } from '../domain.types';
-import type { Entry } from '../indexer.types';
-import { matchesContentHash } from './contentHash';
-import { parseMentions } from './mentions';
+import type { LeafRequest } from '../crawler.types.ts';
+import type { BodyNeed, Domain } from '../domain.types.ts';
+import type { Entry } from '../indexer.types.ts';
+import { matchesContentHash } from './contentHash.ts';
+import { parseMentions } from './mentions.ts';
 import type {
   AttachmentData,
   CollectionItemData,
@@ -29,7 +29,7 @@ import type {
   TagData,
   UserData,
   UserLinkData,
-} from './social.types';
+} from './social.types.ts';
 
 export const SOCIAL_GRAPH = 'graph';
 export const SOCIAL_ACTIVITY = 'activity';

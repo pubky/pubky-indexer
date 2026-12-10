@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareEpochs, contactEpoch, isEpoch, NO_EPOCH, restoreEpoch } from './epoch';
+import { compareEpochs, contactEpoch, isEpoch, NO_EPOCH, restoreEpoch } from './epoch.ts';
 
 describe('epochs', () => {
   it('names each first contact and each restore apart, even at the same time', () => {

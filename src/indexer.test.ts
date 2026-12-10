@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures';
-import type { StoreChange } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { FakeNetwork, isMarkCheck } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { createMemoryStore } from './memoryStore';
-import { createTabs, fakeTime, settle, tracked, type TrackedRead } from './runtime.fixtures';
-import type { Coordination, RuntimeOptions } from './runtime.types';
-import { scopeId } from './store.helpers';
-import type { ScopeKey } from './store.types';
-import type { IndexerTransport, ReadEventsRequest } from './transport.types';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures.ts';
+import type { StoreChange } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createTabs, fakeTime, settle, tracked, type TrackedRead } from './runtime.fixtures.ts';
+import type { Coordination, RuntimeOptions } from './runtime.types.ts';
+import { scopeId } from './store.helpers.ts';
+import type { ScopeKey } from './store.types.ts';
+import type { IndexerTransport, ReadEventsRequest } from './transport.types.ts';
 
 /** What a commit tells it wrote of these paths: each one's entry after it. */
 const wrote = (...paths: string[]) => new Map(paths.map((path) => [path, expect.objectContaining({ path })]));

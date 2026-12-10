@@ -1,5 +1,5 @@
-import { visitKey } from './store.helpers';
-import type { ScopeKey, Visit } from './store.types';
+import { visitKey } from './store.helpers.ts';
+import type { ScopeKey, Visit } from './store.types.ts';
 
 // The store holds what is served and nothing else: of the domain's groups, the scopes of the seed, its members and the
 // users a visit names, each on the homeserver their records are read from (`held.ts`), and the leaf scopes a visit

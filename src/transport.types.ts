@@ -1,4 +1,4 @@
-import type { Cursor, StreamEvent } from './indexer.types';
+import type { Cursor, StreamEvent } from './indexer.types.ts';
 
 /** A stream event with the user whose path it touched. */
 export type AuthoredStreamEvent = StreamEvent & { author: string };

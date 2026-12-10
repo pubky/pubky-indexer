@@ -1,12 +1,12 @@
-import { addRange } from './coverage';
-import { CURSOR_ZERO, isValidCursor } from './cursor';
-import type { Domain, PathGroup } from './domain.types';
-import { type Epoch, isEpoch } from './epoch';
-import { isHistory } from './history';
-import { IndexerError, InvalidIndexInputError } from './indexer.errors';
-import type { Coverage, Cursor, Entry, MergedRuns, Range, RecordEntry, Run } from './indexer.types';
-import { replaces, sameEvent } from './merge';
-import { assertValidRun, comparePaths } from './run';
+import { addRange } from './coverage.ts';
+import { CURSOR_ZERO, isValidCursor } from './cursor.ts';
+import type { Domain, PathGroup } from './domain.types.ts';
+import { type Epoch, isEpoch } from './epoch.ts';
+import { isHistory } from './history.ts';
+import { IndexerError, InvalidIndexInputError } from './indexer.errors.ts';
+import type { Coverage, Cursor, Entry, MergedRuns, Range, RecordEntry, Run } from './indexer.types.ts';
+import { replaces, sameEvent } from './merge.ts';
+import { assertValidRun, comparePaths } from './run.ts';
 import {
   EMPTY_HOMESERVER_STATE,
   type HighWater,
@@ -20,9 +20,9 @@ import {
   type UserHomeserver,
   type Visit,
   type VisitEnd,
-} from './store.types';
-import { mergeClock } from './timeTable';
-import type { AuthoredStreamEvent } from './transport.types';
+} from './store.types.ts';
+import { mergeClock } from './timeTable.ts';
+import type { AuthoredStreamEvent } from './transport.types.ts';
 
 /**
  * The generation of the rows an IndexedDB store keeps and of the messages tabs exchange over its coordination. A build

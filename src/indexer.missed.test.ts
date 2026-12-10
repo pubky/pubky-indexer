@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { missedAfterUsers, type SyncMissed } from './indexer';
+import { missedAfterUsers, type SyncMissed } from './indexer.ts';
 
 const missed: SyncMissed = {
   failedHomeservers: ['hs2', 'hs3'],

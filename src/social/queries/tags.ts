@@ -1,8 +1,8 @@
-import type { SocialView } from '../social.view';
-import { inScope, REACHES, reachOf } from './graph';
-import { compareText, inWindow, limitOf, oneOf, page, skipOf, TIMEFRAMES, windowOf } from './params';
-import { InvalidQueryError } from './queries.errors';
-import { type Answer, type HotTagJson, noteOf, type QueryContext, scoped } from './queries.types';
+import type { SocialView } from '../social.view.ts';
+import { inScope, REACHES, reachOf } from './graph.ts';
+import { compareText, inWindow, limitOf, oneOf, page, skipOf, TIMEFRAMES, windowOf } from './params.ts';
+import { InvalidQueryError } from './queries.errors.ts';
+import { type Answer, type HotTagJson, noteOf, type QueryContext, scoped } from './queries.types.ts';
 
 export interface HotTagsParams {
   user_id?: string;

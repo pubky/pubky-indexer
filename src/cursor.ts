@@ -1,5 +1,5 @@
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Cursor } from './indexer.types';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Cursor } from './indexer.types.ts';
 
 // BigInt() calls, not bigint literals: the build targets ES2017, where literals do not compile.
 export const CURSOR_ZERO: Cursor = BigInt(0);

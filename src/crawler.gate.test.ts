@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
-import { ACTIVITY, DAY_MS, NOW, type Post, postPath, servedData, taggedDomain, TAGS } from './crawler.fixtures';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
-import { settle } from './runtime.fixtures';
-import type { IndexerTransport } from './transport.types';
+import { createCrawler } from './crawler.ts';
+import { ACTIVITY, DAY_MS, NOW, type Post, postPath, servedData, taggedDomain, TAGS } from './crawler.fixtures.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { settle } from './runtime.fixtures.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const LIMIT = 3;
 

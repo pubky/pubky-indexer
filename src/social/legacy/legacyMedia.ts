@@ -1,5 +1,5 @@
-import { isPublicKey, isTimestampId } from '../social.domain';
-import { FILES_PREFIX, readLegacyFileRecord } from './legacyTree';
+import { isPublicKey, isTimestampId } from '../social.domain.ts';
+import { FILES_PREFIX, readLegacyFileRecord } from './legacyTree.ts';
 
 // In the older tree a post's attachment or a profile's image names a file record, which says the type and points at
 // the bytes in a blob of the same owner.

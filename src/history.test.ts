@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, GRAPH, NOW, postPath, testDomain } from './crawler.fixtures';
-import { isHistory, windowStartOf } from './history';
+import { ACTIVITY, DAY_MS, GRAPH, NOW, postPath, testDomain } from './crawler.fixtures.ts';
+import { isHistory, windowStartOf } from './history.ts';
 
 describe('isHistory', () => {
   const start = windowStartOf(NOW, 30);

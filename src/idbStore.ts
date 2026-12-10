@@ -1,6 +1,6 @@
 import Dexie, { cmp, type IndexableTypeArrayReadonly } from 'dexie';
-import { yieldIfSpent } from './concurrency';
-import type { Coverage, Cursor, Entry, MergedRuns, RecordEntry } from './indexer.types';
+import { yieldIfSpent } from './concurrency.ts';
+import type { Coverage, Cursor, Entry, MergedRuns, RecordEntry } from './indexer.types.ts';
 import {
   applyRun,
   assertFromStart,
@@ -25,7 +25,7 @@ import {
   scopeState,
   visitKey,
   withData,
-} from './store.helpers';
+} from './store.helpers.ts';
 import {
   type Committed,
   EMPTY_HOMESERVER_STATE,
@@ -38,7 +38,7 @@ import {
   type UnfilledRecord,
   type UserHomeserver,
   type Visit,
-} from './store.types';
+} from './store.types.ts';
 
 /** A scope with coverage, under the small id its entry rows carry instead of its three names. */
 interface ScopeRow extends ScopeKey {

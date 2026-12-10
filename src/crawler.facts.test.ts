@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createFacts } from './crawler.facts';
-import type { IndexEvent } from './runtime.log';
+import { createFacts } from './crawler.facts.ts';
+import type { IndexEvent } from './runtime.log.ts';
 
 function facts() {
   const clock = { now: 1000 };

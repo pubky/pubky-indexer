@@ -1,7 +1,7 @@
 import { buildPost } from 'pubky-social-specs';
-import { encodeJson } from '../../fakeNetwork';
-import { ALICE, at } from '../social.fixtures';
-import { LEGACY_ROOT } from './legacyTree';
+import { encodeJson } from '../../fakeNetwork.ts';
+import { ALICE, at } from '../social.fixtures.ts';
+import { LEGACY_ROOT } from './legacyTree.ts';
 
 // Test-only: records of the older tree, written as its own writer wrote them.
 

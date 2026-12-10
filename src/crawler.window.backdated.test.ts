@@ -6,10 +6,10 @@
 // followees stops where the homeserver clock places the window start; that clock trusted the copies and placed the
 // start a few hours back, so the first sync stored the copier's history and only the last hours of everyone else.
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from './crawler';
-import { DAY_MS, FOLLOWS, NOW, type Post, POSTS, taggedDomain, TAGS } from './crawler.fixtures';
-import { FakeNetwork } from './fakeNetwork';
-import { createMemoryStore } from './memoryStore';
+import { createCrawler } from './crawler.ts';
+import { DAY_MS, FOLLOWS, NOW, type Post, POSTS, taggedDomain, TAGS } from './crawler.fixtures.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createMemoryStore } from './memoryStore.ts';
 
 const HOUR_MS = DAY_MS / 24;
 const HS = 'hs1';

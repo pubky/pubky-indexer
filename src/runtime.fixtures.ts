@@ -1,6 +1,6 @@
-import { FakeNetwork } from './fakeNetwork';
-import type { Coordination, CoordinationMessage, Schedule } from './runtime.types';
-import type { IndexerTransport, ReadEventsRequest } from './transport.types';
+import { FakeNetwork } from './fakeNetwork.ts';
+import type { Coordination, CoordinationMessage, Schedule } from './runtime.types.ts';
+import type { IndexerTransport, ReadEventsRequest } from './transport.types.ts';
 
 // Test-only: fake time, a fake set of tabs, and a transport that shows whether two crawls ever overlap.
 

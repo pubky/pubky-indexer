@@ -5,22 +5,22 @@
 // commit of N records updates what they touch, and that is all a full build would change.
 import { buildFollow, buildPost, buildTag, buildUri, type BuiltPost } from 'pubky-social-specs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_CRAWLER_OPTIONS } from '../crawler.types';
-import { atWindowCap, heldOf } from '../crawler.window';
-import { FakeNetwork } from '../fakeNetwork';
-import { windowStartOf } from '../history';
-import { createMemoryStore } from '../memoryStore';
-import { int, type Rng, seeded } from '../merge.generators';
-import { fakeTime } from '../runtime.fixtures';
-import type { IndexStore } from '../store.types';
-import type { TimeSample } from '../timeTable';
-import { createSocialDomain } from './social.domain';
-import { ALICE, at, blake3Hash, BRAN, CLEO, DAY_MS, DION, T0 } from './social.fixtures';
-import { authorRecords } from './social.records';
-import type { AuthorRecords, SocialData } from './social.types';
-import { buildSocialView } from './social.view';
-import { expectNoViewMismatch, findViewMismatch } from './social.view.fixtures';
-import { createSocialIndexer, type SocialIndexer } from './socialIndexer';
+import { DEFAULT_CRAWLER_OPTIONS } from '../crawler.types.ts';
+import { atWindowCap, heldOf } from '../crawler.window.ts';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { windowStartOf } from '../history.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import { int, type Rng, seeded } from '../merge.generators.ts';
+import { fakeTime } from '../runtime.fixtures.ts';
+import type { IndexStore } from '../store.types.ts';
+import type { TimeSample } from '../timeTable.ts';
+import { createSocialDomain } from './social.domain.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, DAY_MS, DION, T0 } from './social.fixtures.ts';
+import { authorRecords } from './social.records.ts';
+import type { AuthorRecords, SocialData } from './social.types.ts';
+import { buildSocialView } from './social.view.ts';
+import { expectNoViewMismatch, findViewMismatch } from './social.view.fixtures.ts';
+import { createSocialIndexer, type SocialIndexer } from './socialIndexer.ts';
 
 const USERS = [ALICE, BRAN, CLEO, DION];
 const SEEDS = 12;
@@ -28,9 +28,9 @@ const STEPS = 14;
 const DEBOUNCE = 250;
 
 // Every update in between is checked too, against a full build of the same records.
-vi.mock('./social.view', async (importOriginal) => {
-  const { checkedUpdates } = await import('./social.view.fixtures');
-  return checkedUpdates(await importOriginal<typeof import('./social.view')>());
+vi.mock('./social.view.ts', async (importOriginal) => {
+  const { checkedUpdates } = await import('./social.view.fixtures.ts');
+  return checkedUpdates(await importOriginal<typeof import('./social.view.ts')>());
 });
 
 const made: SocialIndexer[] = [];

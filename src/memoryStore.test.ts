@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createMemoryStore } from './memoryStore';
-import { describeIndexStoreContract, type Payload } from './store.contract';
+import { createMemoryStore } from './memoryStore.ts';
+import { describeIndexStoreContract, type Payload } from './store.contract.ts';
 
 describeIndexStoreContract('memory', (options) => createMemoryStore<Payload>(options));

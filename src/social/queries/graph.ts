@@ -1,4 +1,4 @@
-import type { SocialView } from '../social.view';
+import type { SocialView } from '../social.view.ts';
 
 /** Whether the user is a member of the seed's scope, one of the users network-wide answers range over. */
 export const inScope = (view: SocialView, user: string): boolean => view.membershipOf(user) === 'member';

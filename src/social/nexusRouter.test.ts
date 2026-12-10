@@ -1,11 +1,11 @@
 // @vitest-environment node
 import type { BuiltPost } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { createNexusRouter, type NexusRequest } from './nexusRouter';
-import { InvalidQueryError, UnavailableQueryError } from './queries/queries.errors';
-import { createSocialQueries } from './queries/socialQueries';
-import { ALICE, BRAN, CLEO, DION, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures';
-import { buildSocialView } from './social.view';
+import { createNexusRouter, type NexusRequest } from './nexusRouter.ts';
+import { InvalidQueryError, UnavailableQueryError } from './queries/queries.errors.ts';
+import { createSocialQueries } from './queries/socialQueries.ts';
+import { ALICE, BRAN, CLEO, DION, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures.ts';
+import { buildSocialView } from './social.view.ts';
 
 const network = socialNetwork();
 const { a1, b1, repost, quote, article, image, collection } = network.posts;

@@ -1,6 +1,6 @@
-import type { BackfillResult } from './crawler.types';
-import type { Waiting } from './runtime.state';
-import type { CrawlRequest } from './runtime.types';
+import type { BackfillResult } from './crawler.types.ts';
+import type { Waiting } from './runtime.state.ts';
+import type { CrawlRequest } from './runtime.types.ts';
 
 /** What a crawl settles with: a backfill its step, any other crawl nothing. */
 export type Settled = BackfillResult | undefined;

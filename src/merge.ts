@@ -1,9 +1,9 @@
-import { coverageOfRuns } from './coverage';
-import { isValidCursor } from './cursor';
-import { shortHash } from './hash';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Cursor, Entry, MergedRuns, RecordEntry, Run } from './indexer.types';
-import { assertValidRun, comparePaths } from './run';
+import { coverageOfRuns } from './coverage.ts';
+import { isValidCursor } from './cursor.ts';
+import { shortHash } from './hash.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Cursor, Entry, MergedRuns, RecordEntry, Run } from './indexer.types.ts';
+import { assertValidRun, comparePaths } from './run.ts';
 
 function assertOneScope<D>(runs: readonly Run<D>[]): void {
   for (const run of runs) {

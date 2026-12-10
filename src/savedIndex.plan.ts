@@ -1,9 +1,9 @@
-import { CURSOR_ZERO } from './cursor';
-import { NO_EPOCH } from './epoch';
-import type { Cursor, Run } from './indexer.types';
-import type { IndexFileModel } from './indexFile';
-import { isVerifiable, markKey, scopeId, scopeOf } from './store.helpers';
-import type { Continuation, HighWater, HomeserverState, MarkVerdict, ScopeKey } from './store.types';
+import { CURSOR_ZERO } from './cursor.ts';
+import { NO_EPOCH } from './epoch.ts';
+import type { Cursor, Run } from './indexer.types.ts';
+import type { IndexFileModel } from './indexFile.ts';
+import { isVerifiable, markKey, scopeId, scopeOf } from './store.helpers.ts';
+import type { Continuation, HighWater, HomeserverState, MarkVerdict, ScopeKey } from './store.types.ts';
 
 // Planning a load, as pure functions: which marks of the files a load verifies, and from the verdicts, per homeserver,
 // whose runs apply, which wait and whether the store's own log goes. Runs that apply go in under the store's own name

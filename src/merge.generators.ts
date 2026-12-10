@@ -1,5 +1,5 @@
-import type { Range, Run, RunMeta, StreamEvent } from './indexer.types';
-import { foldEvents } from './run';
+import type { Range, Run, RunMeta, StreamEvent } from './indexer.types.ts';
+import { foldEvents } from './run.ts';
 
 // Test-only: seeded random histories and folds of their ranges, shared by the property suites.
 

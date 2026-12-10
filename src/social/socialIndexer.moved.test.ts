@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { buildFollow, buildUser } from 'pubky-social-specs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FakeNetwork } from '../fakeNetwork';
-import { indexState } from '../indexState';
-import { createMemoryStore } from '../memoryStore';
-import { fakeTime } from '../runtime.fixtures';
-import type { IndexerTransport } from '../transport.types';
-import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, socialNetwork, T0 } from './social.fixtures';
-import type { SocialData } from './social.types';
-import { expectNoViewMismatch } from './social.view.fixtures';
-import { createSocialIndexer, type SocialIndexer } from './socialIndexer';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { indexState } from '../indexState.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import { fakeTime } from '../runtime.fixtures.ts';
+import type { IndexerTransport } from '../transport.types.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, socialNetwork, T0 } from './social.fixtures.ts';
+import type { SocialData } from './social.types.ts';
+import { expectNoViewMismatch } from './social.view.fixtures.ts';
+import { createSocialIndexer, type SocialIndexer } from './socialIndexer.ts';
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const DEBOUNCE = 250;
@@ -17,9 +17,9 @@ const DEBOUNCE = 250;
 const LOOKUP_LIFETIME_MS = 7 * 60 * MINUTE_MS;
 
 /** Each update of every view is checked against a full build of the same records. */
-vi.mock('./social.view', async (importOriginal) => {
-  const { checkedUpdates } = await import('./social.view.fixtures');
-  return checkedUpdates(await importOriginal<typeof import('./social.view')>());
+vi.mock('./social.view.ts', async (importOriginal) => {
+  const { checkedUpdates } = await import('./social.view.fixtures.ts');
+  return checkedUpdates(await importOriginal<typeof import('./social.view.ts')>());
 });
 
 afterEach(expectNoViewMismatch);

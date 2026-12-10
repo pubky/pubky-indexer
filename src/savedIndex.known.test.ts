@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Run } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import { knownOf, knowsAll, unknownRuns, withApplied } from './savedIndex.known';
-import { c, META, type Payload, rec, runWith } from './store.contract';
+import type { Run } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { knownOf, knowsAll, unknownRuns, withApplied } from './savedIndex.known.ts';
+import { c, META, type Payload, rec, runWith } from './store.contract.ts';
 
 const bare = (path: string, cursor: number) => ({ kind: 'record' as const, path, cursor: c(cursor) });
 

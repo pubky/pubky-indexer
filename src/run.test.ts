@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { InvalidIndexInputError } from './indexer.errors';
-import type { Entry, Run, RunMeta, StreamEvent } from './indexer.types';
-import { comparePaths, foldEvents, validateRun } from './run';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import type { Entry, Run, RunMeta, StreamEvent } from './indexer.types.ts';
+import { comparePaths, foldEvents, validateRun } from './run.ts';
 
 const META: RunMeta = { author: 'alice', homeserver: 'hs1', group: 'posts' };
 const c = (n: number) => BigInt(n);

@@ -1,6 +1,6 @@
-import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries/queries.errors';
-import type { Answer, Coverage, MoreHint } from './queries/queries.types';
-import type { SocialQueries } from './queries/socialQueries';
+import { InvalidQueryError, NotFoundQueryError, UnavailableQueryError } from './queries/queries.errors.ts';
+import type { Answer, Coverage, MoreHint } from './queries/queries.types.ts';
+import type { SocialQueries } from './queries/socialQueries.ts';
 
 /** A request the app would send to the central indexer: its full URL or path, its method and its JSON body. */
 export interface NexusRequest {

@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, NOW, postPath, POSTS, served } from './crawler.fixtures';
-import type { FakeNetwork } from './fakeNetwork';
-import { IndexerAbortedError } from './indexer.errors';
-import { fakeTime, settle } from './runtime.fixtures';
-import type { IndexerTransport } from './transport.types';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, NOW, postPath, POSTS, served } from './crawler.fixtures.ts';
+import type { FakeNetwork } from './fakeNetwork.ts';
+import { IndexerAbortedError } from './indexer.errors.ts';
+import { fakeTime, settle } from './runtime.fixtures.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const REQUEST_MS = 30 * 1000;
 const LOOKUP_MS = 10 * 1000;

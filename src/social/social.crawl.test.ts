@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { createCrawler } from '../crawler';
-import { FakeNetwork } from '../fakeNetwork';
-import type { MergedRuns } from '../indexer.types';
-import { createMemoryStore } from '../memoryStore';
-import { createSocialDomain, SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain';
-import { ALICE, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures';
-import type { AuthorRecords, SocialData } from './social.types';
-import { buildSocialView, type SocialPost } from './social.view';
+import { createCrawler } from '../crawler.ts';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import type { MergedRuns } from '../indexer.types.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import { createSocialDomain, SOCIAL_ACTIVITY, SOCIAL_GRAPH } from './social.domain.ts';
+import { ALICE, blake3Hash, BRAN, CLEO, DION, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures.ts';
+import type { AuthorRecords, SocialData } from './social.types.ts';
+import { buildSocialView, type SocialPost } from './social.view.ts';
 
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const ids = (posts: readonly SocialPost[]) => posts.map(({ author, postId }) => `${author}/${postId}`);

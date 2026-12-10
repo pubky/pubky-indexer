@@ -1,6 +1,6 @@
-import { yieldIfSpent } from './concurrency';
-import type { Cursor, Entry, MergedRuns, RecordEntry } from './indexer.types';
-import type { IndexStore, ScopeKey, ScopeWrite } from './store.types';
+import { yieldIfSpent } from './concurrency.ts';
+import type { Cursor, Entry, MergedRuns, RecordEntry } from './indexer.types.ts';
+import type { IndexStore, ScopeKey, ScopeWrite } from './store.types.ts';
 
 /** Each scope as `readScope` reads it, in one bulk read when the store has one. */
 export async function readScopesOf<D>(store: IndexStore<D>, scopes: readonly ScopeKey[]): Promise<MergedRuns<D>[]> {

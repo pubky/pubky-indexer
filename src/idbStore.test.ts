@@ -2,18 +2,18 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DAY_MS, FOLLOWS, NOW, type Post, postPath, testDomain } from './crawler.fixtures';
-import { MAX_CURSOR } from './cursor';
-import { FakeNetwork } from './fakeNetwork';
-import { createIdbStore, type IdbIndexStore } from './idbStore';
-import { benchIndexStore, type BenchPayload } from './idbStore.bench';
-import { createIndexerRuntime } from './indexer';
-import type { Entry, MergedRuns, Run } from './indexer.types';
-import { mergeRuns } from './merge';
-import { fakeTime, tracked } from './runtime.fixtures';
-import { c, describeIndexStoreContract, META, type Payload, rec, runOf, runWith, tomb } from './store.contract';
-import { storeName } from './store.helpers';
-import { EMPTY_HOMESERVER_STATE } from './store.types';
+import { DAY_MS, FOLLOWS, NOW, type Post, postPath, testDomain } from './crawler.fixtures.ts';
+import { MAX_CURSOR } from './cursor.ts';
+import { FakeNetwork } from './fakeNetwork.ts';
+import { createIdbStore, type IdbIndexStore } from './idbStore.ts';
+import { benchIndexStore, type BenchPayload } from './idbStore.bench.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import type { Entry, MergedRuns, Run } from './indexer.types.ts';
+import { mergeRuns } from './merge.ts';
+import { fakeTime, tracked } from './runtime.fixtures.ts';
+import { c, describeIndexStoreContract, META, type Payload, rec, runOf, runWith, tomb } from './store.contract.ts';
+import { storeName } from './store.helpers.ts';
+import { EMPTY_HOMESERVER_STATE } from './store.types.ts';
 
 let databases = 0;
 const nextName = () => {

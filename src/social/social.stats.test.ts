@@ -1,21 +1,21 @@
 // @vitest-environment node
 import { buildFollow, buildPost } from 'pubky-social-specs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CrawlerOptions } from '../crawler.types';
-import { FakeNetwork } from '../fakeNetwork';
-import { createMemoryStore } from '../memoryStore';
-import { fakeTime, settle } from '../runtime.fixtures';
-import type { IndexStore } from '../store.types';
-import { ALICE, at, blake3Hash, BRAN, CLEO, DAY_MS, DION, socialNetwork, T0 } from './social.fixtures';
-import { emptyCounts, type RecordCounts, recordsIn, type SocialStats } from './social.stats';
-import type { SocialData } from './social.types';
-import { expectNoViewMismatch } from './social.view.fixtures';
-import { createSocialIndexer } from './socialIndexer';
+import type { CrawlerOptions } from '../crawler.types.ts';
+import { FakeNetwork } from '../fakeNetwork.ts';
+import { createMemoryStore } from '../memoryStore.ts';
+import { fakeTime, settle } from '../runtime.fixtures.ts';
+import type { IndexStore } from '../store.types.ts';
+import { ALICE, at, blake3Hash, BRAN, CLEO, DAY_MS, DION, socialNetwork, T0 } from './social.fixtures.ts';
+import { emptyCounts, type RecordCounts, recordsIn, type SocialStats } from './social.stats.ts';
+import type { SocialData } from './social.types.ts';
+import { expectNoViewMismatch } from './social.view.fixtures.ts';
+import { createSocialIndexer } from './socialIndexer.ts';
 
 /** Each update of every view is checked against a full build of the same records. */
-vi.mock('./social.view', async (importOriginal) => {
-  const { checkedUpdates } = await import('./social.view.fixtures');
-  return checkedUpdates(await importOriginal<typeof import('./social.view')>());
+vi.mock('./social.view.ts', async (importOriginal) => {
+  const { checkedUpdates } = await import('./social.view.fixtures.ts');
+  return checkedUpdates(await importOriginal<typeof import('./social.view.ts')>());
 });
 
 afterEach(expectNoViewMismatch);

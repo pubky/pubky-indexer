@@ -1,12 +1,12 @@
-import type { SocialView } from '../social.view';
-import { inScope } from './graph';
-import { notifications } from './notifications';
-import { compareText } from './params';
-import { postStreamKeys } from './postStream';
-import { type Answer, type BootstrapJson, type QueryContext, scoped } from './queries.types';
-import { hotTags } from './tags';
-import { userStreamIds } from './users';
-import { parsePostKey, postViewJson, userViewJson } from './wire';
+import type { SocialView } from '../social.view.ts';
+import { inScope } from './graph.ts';
+import { notifications } from './notifications.ts';
+import { compareText } from './params.ts';
+import { postStreamKeys } from './postStream.ts';
+import { type Answer, type BootstrapJson, type QueryContext, scoped } from './queries.types.ts';
+import { hotTags } from './tags.ts';
+import { userStreamIds } from './users.ts';
+import { parsePostKey, postViewJson, userViewJson } from './wire.ts';
 
 const STREAM_LIMIT = 20;
 const REPLIES_PER_POST = 3;

@@ -1,13 +1,13 @@
-import type { StoreChange } from './crawler.types';
-import type { Domain } from './domain.types';
-import { contactEpoch, type Epoch, NO_EPOCH, restoreEpoch } from './epoch';
-import { shortHash } from './hash';
-import { windowStartOf } from './history';
-import { IndexerAbortedError, InvalidIndexInputError } from './indexer.errors';
-import type { Run } from './indexer.types';
-import type { IndexFileModel } from './indexFile';
-import { mergeRuns } from './merge';
-import { type KnownScopes, withApplied } from './savedIndex.known';
+import type { StoreChange } from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import { contactEpoch, type Epoch, NO_EPOCH, restoreEpoch } from './epoch.ts';
+import { shortHash } from './hash.ts';
+import { windowStartOf } from './history.ts';
+import { IndexerAbortedError, InvalidIndexInputError } from './indexer.errors.ts';
+import type { Run } from './indexer.types.ts';
+import type { IndexFileModel } from './indexFile.ts';
+import { mergeRuns } from './merge.ts';
+import { type KnownScopes, withApplied } from './savedIndex.known.ts';
 import {
   appliesTo,
   belowOwn,
@@ -17,10 +17,10 @@ import {
   outcomeOf,
   planOf,
   toVerify,
-} from './savedIndex.plan';
-import { fullGroupsOf, leavesFiles, markKey, scopeId, scopeOf } from './store.helpers';
-import type { HighWater, IndexStore, MarkVerdict, ReadAt, ScopeKey, StoreBatch } from './store.types';
-import { isOnTime, type TimeSample } from './timeTable';
+} from './savedIndex.plan.ts';
+import { fullGroupsOf, leavesFiles, markKey, scopeId, scopeOf } from './store.helpers.ts';
+import type { HighWater, IndexStore, MarkVerdict, ReadAt, ScopeKey, StoreBatch } from './store.types.ts';
+import { isOnTime, type TimeSample } from './timeTable.ts';
 
 /** Microseconds per millisecond, the unit a domain dates a path in and the one a clock keeps. */
 const MICROS_PER_MS = BigInt(1000);

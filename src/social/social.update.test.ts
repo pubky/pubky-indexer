@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, type BuiltPost, editPost } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import type { RecordEntry } from '../indexer.types';
-import { createNexusRouter } from './nexusRouter';
-import { createSocialQueries } from './queries/socialQueries';
-import { createSocialDomain, PROFILE_PATH } from './social.domain';
-import { ALICE, at, BRAN, CLEO, DION, HOMESERVER, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures';
-import type { AuthorRecords, SocialData } from './social.types';
-import { buildSocialState, buildSocialView, type SocialState, type SocialView, updateSocialState } from './social.view';
-import { findViewMismatch } from './social.view.fixtures';
+import type { RecordEntry } from '../indexer.types.ts';
+import { createNexusRouter } from './nexusRouter.ts';
+import { createSocialQueries } from './queries/socialQueries.ts';
+import { createSocialDomain, PROFILE_PATH } from './social.domain.ts';
+import { ALICE, at, BRAN, CLEO, DION, HOMESERVER, MINUTE_MS, recordsOf, socialNetwork, T0 } from './social.fixtures.ts';
+import type { AuthorRecords, SocialData } from './social.types.ts';
+import { buildSocialState, buildSocialView, type SocialState, type SocialView, updateSocialState } from './social.view.ts';
+import { findViewMismatch } from './social.view.fixtures.ts';
 
 // Random changes to random authors, each step checked against a view built from scratch. The four fixture users
 // get company so that a step changes few enough authors for the view to patch instead of combining again.

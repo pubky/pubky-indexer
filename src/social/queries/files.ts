@@ -1,7 +1,7 @@
 import { idMicros } from 'pubky-social-specs';
-import type { SocialFile, SocialView } from '../social.view';
-import { InvalidQueryError } from './queries.errors';
-import { type Answer, exact, type FileDetailsJson, type MoreHint, scoped, withMore } from './queries.types';
+import type { SocialFile, SocialView } from '../social.view.ts';
+import { InvalidQueryError } from './queries.errors.ts';
+import { type Answer, exact, type FileDetailsJson, type MoreHint, scoped, withMore } from './queries.types.ts';
 
 export interface FilesByIdsParams {
   uris: readonly string[];

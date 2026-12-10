@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { shortHash } from './hash';
-import type { Entry, Run } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import { mergeRuns, sameEvent } from './merge';
+import { shortHash } from './hash.ts';
+import type { Entry, Run } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { mergeRuns, sameEvent } from './merge.ts';
 
 interface Body {
   text: string;

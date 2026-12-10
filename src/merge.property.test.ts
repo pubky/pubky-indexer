@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { coverageOfRuns, covers, gaps } from './coverage';
-import type { Cursor, MergedRuns, Range, StreamEvent } from './indexer.types';
-import { compactRuns, evictBelow, mergeRuns } from './merge';
+import { coverageOfRuns, covers, gaps } from './coverage.ts';
+import type { Cursor, MergedRuns, Range, StreamEvent } from './indexer.types.ts';
+import { compactRuns, evictBelow, mergeRuns } from './merge.ts';
 import {
   fold,
   type History,
@@ -12,8 +12,8 @@ import {
   type Rng,
   seeded,
   shuffled,
-} from './merge.generators';
-import { validateRun } from './run';
+} from './merge.generators.ts';
+import { validateRun } from './run.ts';
 
 // Fixed seeds, so a failure names the seed that reproduces it.
 const ITERATIONS = 300;

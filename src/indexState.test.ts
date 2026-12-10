@@ -8,7 +8,7 @@ import {
   tagsArriving,
   tagsMayGrow,
   type ViewedStatus,
-} from './indexState';
+} from './indexState.ts';
 
 const idle: ViewedStatus = {
   state: 'idle',

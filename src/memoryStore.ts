@@ -1,5 +1,5 @@
-import { yieldIfSpent } from './concurrency';
-import type { Coverage, Cursor, Entry } from './indexer.types';
+import { yieldIfSpent } from './concurrency.ts';
+import type { Coverage, Cursor, Entry } from './indexer.types.ts';
 import {
   applyRun,
   assertFromStart,
@@ -24,7 +24,7 @@ import {
   scopeState,
   visitKey,
   withData,
-} from './store.helpers';
+} from './store.helpers.ts';
 import {
   type Committed,
   type HomeserverState,
@@ -37,7 +37,7 @@ import {
   type UnfilledRecord,
   type UserHomeserver,
   type Visit,
-} from './store.types';
+} from './store.types.ts';
 
 interface CoverageRow {
   scope: ScopeKey;

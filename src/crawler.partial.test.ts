@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, POSTS, served, servedData } from './crawler.fixtures';
-import type { CrawlerOptions, StoreChange } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { type FakeNetwork, isMarkCheck } from './fakeNetwork';
-import { InvalidIndexInputError } from './indexer.errors';
-import { scopeId } from './store.helpers';
-import type { ScopeKey } from './store.types';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, POSTS, served, servedData } from './crawler.fixtures.ts';
+import type { CrawlerOptions, StoreChange } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { type FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { InvalidIndexInputError } from './indexer.errors.ts';
+import { scopeId } from './store.helpers.ts';
+import type { ScopeKey } from './store.types.ts';
 
 /** What a commit tells it wrote of these paths: each one's entry after it. */
 const wrote = (...paths: string[]) => new Map(paths.map((path) => [path, expect.objectContaining({ path })]));

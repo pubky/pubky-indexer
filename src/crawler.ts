@@ -1,4 +1,4 @@
-import { whileOpen } from './activity';
+import { whileOpen } from './activity.ts';
 import {
   chunks,
   createRequestGate,
@@ -8,7 +8,7 @@ import {
   timerSchedule,
   untilAborted,
   withDeadline,
-} from './concurrency';
+} from './concurrency.ts';
 import {
   contextOf,
   type Counter,
@@ -20,10 +20,10 @@ import {
   readStateOf,
   StaleReadError,
   topTailOf,
-} from './crawler.context';
-import { createFacts } from './crawler.facts';
-import { createFill } from './crawler.fill';
-import { createRequests } from './crawler.request';
+} from './crawler.context.ts';
+import { createFacts } from './crawler.facts.ts';
+import { createFill } from './crawler.fill.ts';
+import { createRequests } from './crawler.request.ts';
 import {
   type Crawler,
   type CrawlerParams,
@@ -37,25 +37,25 @@ import {
   type SyncOutcome,
   type SyncResult,
   type UsersOutcome,
-} from './crawler.types';
-import { createWindowReads } from './crawler.window';
-import { CURSOR_ZERO, MAX_CURSOR } from './cursor';
-import type { GroupHistory, PathGroup } from './domain.types';
-import { contactEpoch, type Epoch, NO_EPOCH, restoreEpoch } from './epoch';
-import { readHeld } from './held';
-import { windowStartOf } from './history';
-import { HomeserverUnreachableError, IndexerError, InvalidIndexInputError, RateLimitedError } from './indexer.errors';
-import type { Coverage, Cursor, Run } from './indexer.types';
-import { readForward } from './paging';
-import { type HopWork, scopeProgressOf } from './progress';
-import { readScopesOf } from './readScopes';
-import { entryBytes, retention, type SizedScope } from './retention';
-import { foldEvents } from './run';
-import { byId, isLogName, isMarkEvent, isVerifiable, sameMembers, scopeId, scopeOf, visitKey } from './store.helpers';
-import type { Continuation, HighWater, MarkVerdict, StoreBatch, UserHomeserver, Visit } from './store.types';
-import { buildTimeTable, cursorAt, estimateMs } from './timeTable';
-import type { IndexFiles } from './transport.types';
-import { endedVisits, unservedScopes } from './visits';
+} from './crawler.types.ts';
+import { createWindowReads } from './crawler.window.ts';
+import { CURSOR_ZERO, MAX_CURSOR } from './cursor.ts';
+import type { GroupHistory, PathGroup } from './domain.types.ts';
+import { contactEpoch, type Epoch, NO_EPOCH, restoreEpoch } from './epoch.ts';
+import { readHeld } from './held.ts';
+import { windowStartOf } from './history.ts';
+import { HomeserverUnreachableError, IndexerError, InvalidIndexInputError, RateLimitedError } from './indexer.errors.ts';
+import type { Coverage, Cursor, Run } from './indexer.types.ts';
+import { readForward } from './paging.ts';
+import { type HopWork, scopeProgressOf } from './progress.ts';
+import { readScopesOf } from './readScopes.ts';
+import { entryBytes, retention, type SizedScope } from './retention.ts';
+import { foldEvents } from './run.ts';
+import { byId, isLogName, isMarkEvent, isVerifiable, sameMembers, scopeId, scopeOf, visitKey } from './store.helpers.ts';
+import type { Continuation, HighWater, MarkVerdict, StoreBatch, UserHomeserver, Visit } from './store.types.ts';
+import { buildTimeTable, cursorAt, estimateMs } from './timeTable.ts';
+import type { IndexFiles } from './transport.types.ts';
+import { endedVisits, unservedScopes } from './visits.ts';
 
 const LOOKUP_CONCURRENCY = 8;
 /** How long a stored resolution is used before asking the resolvers again. */

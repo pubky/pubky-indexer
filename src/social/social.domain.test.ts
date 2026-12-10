@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { buildFile, buildFollow, buildMute, buildUri, buildUser, idMicros } from 'pubky-social-specs';
 import { describe, expect, it } from 'vitest';
-import { shortHash } from '../hash';
-import type { RecordEntry } from '../indexer.types';
+import { shortHash } from '../hash.ts';
+import type { RecordEntry } from '../indexer.types.ts';
 import {
   createSocialDomain,
   FOLLOWS_PREFIX,
@@ -11,9 +11,9 @@ import {
   SOCIAL_ACTIVITY,
   SOCIAL_GRAPH,
   TAGS_PREFIX,
-} from './social.domain';
-import { ALICE, BRAN, CLEO, DION, socialNetwork } from './social.fixtures';
-import type { SocialData } from './social.types';
+} from './social.domain.ts';
+import { ALICE, BRAN, CLEO, DION, socialNetwork } from './social.fixtures.ts';
+import type { SocialData } from './social.types.ts';
 
 const domain = createSocialDomain();
 const { posts, writes } = socialNetwork();

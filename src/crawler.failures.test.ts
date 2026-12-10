@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, POSTS, served, servedData } from './crawler.fixtures';
-import type { CrawlerOptions } from './crawler.types';
-import { CURSOR_ZERO } from './cursor';
-import { encodeJson, type FakeNetwork } from './fakeNetwork';
-import { HomeserverUnreachableError, IndexerAbortedError, RateLimitedError } from './indexer.errors';
-import { mergeRuns } from './merge';
-import { validateRun } from './run';
-import { assertFromStart } from './store.helpers';
-import type { GetPublicRequest, IndexerTransport } from './transport.types';
+import { ACTIVITY, DAY_MS, FOLLOWS, GRAPH, harness, postPath, POSTS, served, servedData } from './crawler.fixtures.ts';
+import type { CrawlerOptions } from './crawler.types.ts';
+import { CURSOR_ZERO } from './cursor.ts';
+import { encodeJson, type FakeNetwork } from './fakeNetwork.ts';
+import { HomeserverUnreachableError, IndexerAbortedError, RateLimitedError } from './indexer.errors.ts';
+import { mergeRuns } from './merge.ts';
+import { validateRun } from './run.ts';
+import { assertFromStart } from './store.helpers.ts';
+import type { GetPublicRequest, IndexerTransport } from './transport.types.ts';
 
 const MINUTE_MS = 60 * 1000;
 

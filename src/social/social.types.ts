@@ -1,7 +1,7 @@
 import type { KnownPostKind } from 'pubky-social-specs';
-import type { BodyNeed } from '../domain.types';
-import type { Cursor, RecordEntry } from '../indexer.types';
-import type { TimeSample } from '../timeTable';
+import type { BodyNeed } from '../domain.types.ts';
+import type { Cursor, RecordEntry } from '../indexer.types.ts';
+import type { TimeSample } from '../timeTable.ts';
 
 /** What a reference points at: a post, a user, or anything outside the social tree, kept as written. */
 export type SocialTarget =

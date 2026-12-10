@@ -1,4 +1,4 @@
-import type { Entry, RecordEntry } from './indexer.types';
+import type { Entry, RecordEntry } from './indexer.types.ts';
 
 export type GroupHistory = 'full' | 'window';
 

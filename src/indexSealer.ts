@@ -1,5 +1,5 @@
-import { IndexerError } from './indexer.errors';
-import type { IndexSealer } from './runtime.types';
+import { IndexerError } from './indexer.errors.ts';
+import type { IndexSealer } from './runtime.types.ts';
 
 const NONCE_BYTES = 12;
 

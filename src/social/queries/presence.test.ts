@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { Membership } from '../social.types';
-import type { History, SocialView } from '../social.view';
-import { postKnownAbsent } from './presence';
+import type { Membership } from '../social.types.ts';
+import type { History, SocialView } from '../social.view.ts';
+import { postKnownAbsent } from './presence.ts';
 
 // A post id is its creation time in microseconds, in Crockford base32: 13 characters.
 const POST_2026 = '0035QZPT4QG00';

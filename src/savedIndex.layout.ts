@@ -1,12 +1,12 @@
-import { compareCursors } from './cursor';
-import type { Domain } from './domain.types';
-import type { Cursor, Entry, Run } from './indexer.types';
-import { encodeIndexFile, type IndexFileModel, isWriterId } from './indexFile';
-import { evictBelow } from './merge';
-import type { KnownScopes } from './savedIndex.known';
-import { scopeId } from './store.helpers';
-import type { IndexStore } from './store.types';
-import type { IndexFiles } from './transport.types';
+import { compareCursors } from './cursor.ts';
+import type { Domain } from './domain.types.ts';
+import type { Cursor, Entry, Run } from './indexer.types.ts';
+import { encodeIndexFile, type IndexFileModel, isWriterId } from './indexFile.ts';
+import { evictBelow } from './merge.ts';
+import type { KnownScopes } from './savedIndex.known.ts';
+import { scopeId } from './store.helpers.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexFiles } from './transport.types.ts';
 
 // The saved index folder: its layout, the state a writer keeps of it, the budget its files are trimmed to and the lane
 // that runs a store's saved index work one at a time. Under `6/<group tag>/`, the file format's version:

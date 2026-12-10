@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures';
-import { FakeNetwork, isMarkCheck } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { indexState } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { createTabs, fakeTime, tracked } from './runtime.fixtures';
-import type { Coordination, RuntimeOptions } from './runtime.types';
-import type { IndexerTransport } from './transport.types';
+import { DAY_MS, FOLLOWS, NOW, type Post, postPath, POSTS, testDomain } from './crawler.fixtures.ts';
+import { FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { indexState } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createTabs, fakeTime, tracked } from './runtime.fixtures.ts';
+import type { Coordination, RuntimeOptions } from './runtime.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const INTERVAL = 60 * 1000;
 

@@ -6,10 +6,10 @@ import {
   denseSamples,
   mergeSamples,
   NO_COUNTS,
-} from './activity';
-import { timerSchedule } from './concurrency';
-import { createCrawler, missedKey, parseStorageUse, storageKey, syncedKey } from './crawler';
-import type { MissingUser } from './crawler.facts';
+} from './activity.ts';
+import { timerSchedule } from './concurrency.ts';
+import { createCrawler, missedKey, parseStorageUse, storageKey, syncedKey } from './crawler.ts';
+import type { MissingUser } from './crawler.facts.ts';
 import {
   type BackfillResult,
   type Count,
@@ -19,14 +19,14 @@ import {
   type StorageUse,
   type StoreChange,
   type UsersOutcome,
-} from './crawler.types';
-import { asError, IndexerAbortedError, IndexerError, IndexerNotStartedError } from './indexer.errors';
-import { INDEX_FILE_VERSION } from './indexFile';
-import { mainThread, watchMainThread } from './mainThread';
-import { coalesced } from './notify';
-import { createEventLog, type LogEntryOf } from './runtime.log';
-import { createEnsured, createRequestQueue, type QueuedRequest, type Settled, type Task } from './runtime.queue';
-import { createSavedIndexDriver, type FilesFound } from './runtime.saved';
+} from './crawler.types.ts';
+import { asError, IndexerAbortedError, IndexerError, IndexerNotStartedError } from './indexer.errors.ts';
+import { INDEX_FILE_VERSION } from './indexFile.ts';
+import { mainThread, watchMainThread } from './mainThread.ts';
+import { coalesced } from './notify.ts';
+import { createEventLog, type LogEntryOf } from './runtime.log.ts';
+import { createEnsured, createRequestQueue, type QueuedRequest, type Settled, type Task } from './runtime.queue.ts';
+import { createSavedIndexDriver, type FilesFound } from './runtime.saved.ts';
 import {
   canCrawl,
   committed,
@@ -48,7 +48,7 @@ import {
   STOPPED,
   stopRun,
   type Work,
-} from './runtime.state';
+} from './runtime.state.ts';
 import {
   type ChangeListener,
   type Coordination,
@@ -68,9 +68,9 @@ import {
   type RuntimeStatusJson,
   SYNC_INTERVAL_MS,
   TAB_PROTOCOL,
-} from './runtime.types';
-import { byId, STORE_GENERATION } from './store.helpers';
-import type { Visit } from './store.types';
+} from './runtime.types.ts';
+import { byId, STORE_GENERATION } from './store.helpers.ts';
+import type { Visit } from './store.types.ts';
 
 const LOCK_PREFIX = 'reader:';
 /** How long a finished `ensureUser` or `ensureLeaf` satisfies the same call again. */

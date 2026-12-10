@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, FOLLOWS, NOW, type Post, postPath, testDomain } from './crawler.fixtures';
-import { isMarkCheck } from './fakeNetwork';
-import { createIndexerRuntime } from './indexer';
-import { IndexerAbortedError } from './indexer.errors';
-import { indexState } from './indexState';
-import { createMemoryStore } from './memoryStore';
-import { createTabs, fakeTime, GatedNetwork, settle, tracked, type TrackedRead } from './runtime.fixtures';
-import type { Coordination, RuntimeOptions } from './runtime.types';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+import { DAY_MS, FOLLOWS, NOW, type Post, postPath, testDomain } from './crawler.fixtures.ts';
+import { isMarkCheck } from './fakeNetwork.ts';
+import { createIndexerRuntime } from './indexer.ts';
+import { IndexerAbortedError } from './indexer.errors.ts';
+import { indexState } from './indexState.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { createTabs, fakeTime, GatedNetwork, settle, tracked, type TrackedRead } from './runtime.fixtures.ts';
+import type { Coordination, RuntimeOptions } from './runtime.types.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 const REPORT = 1000;
 const INTERVAL = 60 * 1000;

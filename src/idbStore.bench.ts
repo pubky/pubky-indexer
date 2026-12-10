@@ -1,7 +1,7 @@
-import type { Entry, Run } from './indexer.types';
-import { readScopesOf } from './readScopes';
-import { comparePaths } from './run';
-import type { IndexStore, ScopeKey } from './store.types';
+import type { Entry, Run } from './indexer.types.ts';
+import { readScopesOf } from './readScopes.ts';
+import { comparePaths } from './run.ts';
+import type { IndexStore, ScopeKey } from './store.types.ts';
 
 // Not a test: bundled and run in a real browser by an external script, so it imports no test framework.
 
@@ -61,7 +61,7 @@ function fakeId(n: number): string {
 
 function payload(n: number): BenchPayload {
   const content = `Post number ${n} about indexing social data locally, with enough words to look like a short post. `;
-  return { kind: 'short', content: content.padEnd(140, '.'), createdAt: 1700000000000 + n, tags: ['bench'] };
+  return { kind: 'short', content: content.padEnd(140, './index.ts'), createdAt: 1700000000000 + n, tags: ['bench'] };
 }
 
 /** Builds the runs and scopes of `sizes`, cursors counting up from 1 across the whole fill. */

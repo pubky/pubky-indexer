@@ -1,5 +1,5 @@
-import { scopeId } from './store.helpers';
-import type { IndexStore, ScopeKey } from './store.types';
+import { scopeId } from './store.helpers.ts';
+import type { IndexStore, ScopeKey } from './store.types.ts';
 
 /** A user's newest packet's homeserver, and the one their records are read from (`heldOnOf`). */
 export interface Held {

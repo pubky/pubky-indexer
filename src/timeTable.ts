@@ -1,4 +1,4 @@
-import type { Cursor } from './indexer.types';
+import type { Cursor } from './indexer.types.ts';
 
 /** One write of a homeserver whose path claims its time: its cursor and that time. */
 export interface TimeSample {

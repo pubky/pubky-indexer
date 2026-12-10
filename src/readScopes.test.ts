@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { MergedRuns } from './indexer.types';
-import { createMemoryStore } from './memoryStore';
-import { mergeRuns } from './merge';
-import { readScopesOf } from './readScopes';
-import { META, type Payload, runOf } from './store.contract';
-import type { ScopeKey } from './store.types';
+import type { MergedRuns } from './indexer.types.ts';
+import { createMemoryStore } from './memoryStore.ts';
+import { mergeRuns } from './merge.ts';
+import { readScopesOf } from './readScopes.ts';
+import { META, type Payload, runOf } from './store.contract.ts';
+import type { ScopeKey } from './store.types.ts';
 
 describe('readScopesOf', () => {
   const other = { ...META, author: 'bob' };

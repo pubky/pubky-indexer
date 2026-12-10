@@ -1,4 +1,4 @@
-import type { Schedule } from './concurrency';
+import type { Schedule } from './concurrency.ts';
 
 /** How often listeners of the library hear of changes and status at most. */
 export const NOTIFY_MS = 250;

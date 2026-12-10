@@ -1,6 +1,6 @@
-import type { Activity, ActivityCounts, ActivitySample } from './activity';
-import type { Schedule } from './concurrency';
-import type { HomeserverFacts, MissingUser } from './crawler.facts';
+import type { Activity, ActivityCounts, ActivitySample } from './activity.ts';
+import type { Schedule } from './concurrency.ts';
+import type { HomeserverFacts, MissingUser } from './crawler.facts.ts';
 import type {
   BackfillResult,
   Count,
@@ -10,12 +10,12 @@ import type {
   StepCount,
   StorageUse,
   StoreChange,
-} from './crawler.types';
-import type { Domain } from './domain.types';
-import type { MainThread } from './mainThread';
-import type { LogEntry, LogEntryOf } from './runtime.log';
-import type { IndexStore } from './store.types';
-import type { IndexerTransport } from './transport.types';
+} from './crawler.types.ts';
+import type { Domain } from './domain.types.ts';
+import type { MainThread } from './mainThread.ts';
+import type { LogEntry, LogEntryOf } from './runtime.log.ts';
+import type { IndexStore } from './store.types.ts';
+import type { IndexerTransport } from './transport.types.ts';
 
 /**
  * Seals each saved index file after it is compressed and before it is written, and opens it after it is read, for
@@ -26,7 +26,7 @@ export interface IndexSealer {
   open(bytes: Uint8Array, path: string): Promise<Uint8Array>;
 }
 
-export type { Schedule } from './concurrency';
+export type { Schedule } from './concurrency.ts';
 
 /**
  * Hears a change of the store; a promise it returns settles once it took the change in, anything else means it did at
