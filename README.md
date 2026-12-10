@@ -1,8 +1,196 @@
-# indexer
+# @synonymdev/pubky-indexer
 
-A client-side indexer: it crawls a user's social scope from Pubky homeservers into a local store and answers the
-central indexer's queries from it. The network comes in through an injected transport; nothing here imports the app
-or the SDK (`imports.gate.test.ts`), and app code imports the library only through its entry points (Portability).
+A client-side indexer for Pubky: it crawls a user's social scope from homeservers into a local store and answers
+queries from it. The network comes in through an injected transport; nothing here imports the SDK
+(`src/imports.gate.test.ts`), and the main entry imports no package at all.
+
+Pre-1.0: the API can change in minor versions (see `CHANGELOG.md`).
+
+## Install
+
+```sh
+npm install @synonymdev/pubky-indexer
+npm install pubky-social-specs   # for /social
+npm install dexie                # for /idb
+```
+
+ESM only, Node 20 or later, any browser with `structuredClone`. `pubky-social-specs` (^1.0.0) and `dexie` (^4) are
+optional peers: the entries that do not use them never load them. `/testing` needs `vitest`.
+
+| entry                                 | what it is                                                          |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `@synonymdev/pubky-indexer`           | the runtime, the memory store, tab coordination, the transport type |
+| `@synonymdev/pubky-indexer/idb`       | the IndexedDB store on Dexie                                        |
+| `@synonymdev/pubky-indexer/worker`    | a store served from a worker                                        |
+| `@synonymdev/pubky-indexer/social`    | the social domain and `createSocialIndexer`                         |
+| `@synonymdev/pubky-indexer/social/legacy` | the tree written before social v1                               |
+| `@synonymdev/pubky-indexer/testing`   | `describeIndexStoreContract`, the suite a new store must pass       |
+
+## Quick start
+
+In Node, with the memory store:
+
+```ts
+import { createMemoryStore } from '@synonymdev/pubky-indexer';
+import { createSocialDomain, createSocialIndexer, type SocialData } from '@synonymdev/pubky-indexer/social';
+import { transport } from './transport'; // next section
+
+const domain = createSocialDomain();
+const store = createMemoryStore<SocialData>({
+  needsFile: (path) => domain.needsBody(path) !== null,
+  groups: domain.groups,
+});
+
+const indexer = createSocialIndexer({ transport, store, now: () => Date.now() });
+indexer.start(seedPublicKey); // the z-base-32 key whose follows are crawled
+await indexer.whenSynced();
+
+const answer = await indexer.request({
+  url: `https://nexus.example/v1/user/${seedPublicKey}/details`,
+  method: 'GET',
+});
+```
+
+In a browser, the IndexedDB store runs in a worker, so its commits never hold the page's thread. The worker:
+
+```ts
+// index-store.worker.ts
+import { createIdbStore } from '@synonymdev/pubky-indexer/idb';
+import { createSocialDomain, type SocialData } from '@synonymdev/pubky-indexer/social';
+import { serveStore } from '@synonymdev/pubky-indexer/worker';
+
+const domain = createSocialDomain();
+serveStore(self, (name) =>
+  createIdbStore<SocialData>(name, { needsFile: (path) => domain.needsBody(path) !== null, groups: domain.groups }),
+);
+```
+
+The page:
+
+```ts
+import { browserApis, createBrowserCoordination, storeName } from '@synonymdev/pubky-indexer';
+import { createSocialIndexer, type SocialData } from '@synonymdev/pubky-indexer/social';
+import { createWorkerStore } from '@synonymdev/pubky-indexer/worker';
+
+const name = storeName('my-app', accountPublicKey);
+const store = createWorkerStore<SocialData>(
+  new Worker(new URL('./index-store.worker.ts', import.meta.url), { type: 'module' }),
+  name,
+);
+const indexer = createSocialIndexer({
+  transport,
+  store,
+  now: () => Date.now(),
+  coordination: createBrowserCoordination(browserApis(), name), // one tab reads, the others follow
+});
+indexer.start(accountPublicKey);
+```
+
+## The transport
+
+The library never touches the network. The host hands it an `IndexerTransport` (`src/transport.types.ts`) and throws
+only the library's errors across it: `RateLimitedError` for a 429, `HomeserverUnreachableError` for anything else.
+A sketch over `@synonymdev/pubky`, with no saved index (a signed-in host also fills `indexFiles` from the user's
+private storage and turns `savedIndex` on):
+
+```ts
+import { Pubky, PublicKey } from '@synonymdev/pubky';
+import {
+  HomeserverUnreachableError,
+  InvalidIndexInputError,
+  RateLimitedError,
+  type AuthoredStreamEvent,
+  type IndexerTransport,
+} from '@synonymdev/pubky-indexer';
+
+const pubky = new Pubky();
+const MAX_RECORD_BYTES = 1_000_000;
+
+const fail = (homeserver: string, error: unknown, response?: Response) => {
+  if (response?.status === 429) {
+    const seconds = Number(response.headers.get('retry-after'));
+    return new RateLimitedError(homeserver, Number.isFinite(seconds) ? seconds * 1000 : undefined, { cause: error });
+  }
+  return new HomeserverUnreachableError(homeserver, { cause: error });
+};
+
+/** `/events-stream` answers server-sent events: `event: PUT|DEL`, then `data:` lines, a blank line ends one. */
+function parseEvents(text: string): AuthoredStreamEvent[] {
+  const events: AuthoredStreamEvent[] = [];
+  for (const block of text.split(/\r?\n\r?\n/)) {
+    const lines = block.split(/\r?\n/);
+    const type = lines.find((line) => line.startsWith('event: '))?.slice(7);
+    const data = lines.filter((line) => line.startsWith('data: ')).map((line) => line.slice(6));
+    const resource = /^pubky:\/\/([^/]+)(\/.*)$/.exec(data[0] ?? '');
+    const cursor = data.find((line) => line.startsWith('cursor: '))?.slice(8);
+    if ((type !== 'PUT' && type !== 'DEL') || !resource || !cursor) continue;
+    const hash = data.find((line) => line.startsWith('content_hash: '))?.slice(14);
+    events.push({
+      type,
+      author: resource[1],
+      path: resource[2],
+      cursor: BigInt(cursor),
+      ...(hash === undefined ? {} : { hash }),
+    });
+  }
+  return events;
+}
+
+const noStorage = async (): Promise<never> => {
+  throw new InvalidIndexInputError('no storage for index files');
+};
+
+export const transport: IndexerTransport = {
+  async resolveHomeserver(user) {
+    const homeserver = await pubky.getHomeserverOf(PublicKey.from(user));
+    // `signedAt` is the signed packet's timestamp in microseconds, which tells a current packet from a stale one. The
+    // SDK does not hand it out, so this sketch uses the lookup's time; a production transport reads the packet itself.
+    return homeserver ? { homeserver: homeserver.z32(), signedAt: Date.now() * 1000 } : null;
+  },
+
+  async readEvents({ homeserver, users, paths, limit, reverse, signal }) {
+    const url = new URL(`https://${homeserver}/events-stream`);
+    for (const { user, cursor } of users) url.searchParams.append('user', cursor === null ? user : `${user}:${cursor}`);
+    url.searchParams.set('limit', String(limit));
+    if (reverse) url.searchParams.set('reverse', 'true');
+    for (const path of paths) url.searchParams.append('path', path);
+    try {
+      const response = await pubky.client.fetch(url.toString(), { credentials: 'omit', signal });
+      if (!response.ok) throw fail(homeserver, new Error(`HTTP ${response.status}`), response);
+      return parseEvents(await response.text());
+    } catch (error) {
+      throw error instanceof RateLimitedError ? error : fail(homeserver, error);
+    }
+  },
+
+  async getPublic({ homeserver, author, path, signal }) {
+    try {
+      const response = await pubky.client.fetch(`https://${homeserver}/storage/${author}${path}`, {
+        credentials: 'omit',
+        signal,
+      });
+      if (response.status === 404) return null;
+      if (!response.ok) throw fail(homeserver, new Error(`HTTP ${response.status}`), response);
+      if (Number(response.headers.get('content-length')) > MAX_RECORD_BYTES) return 'too-large';
+      return new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+      throw error instanceof RateLimitedError ? error : fail(homeserver, error);
+    }
+  },
+
+  indexFiles: {
+    list: async () => [],
+    read: async () => null,
+    write: noStorage,
+    delete: noStorage,
+    lock: noStorage,
+    refresh: noStorage,
+    unlock: noStorage,
+  },
+};
+```
+
+`What it needs from a homeserver` below lists what the transport reads.
 
 ## Guarantees
 
@@ -210,7 +398,7 @@ them).
 
 ## Public API
 
-`@/libs/indexer`:
+`@synonymdev/pubky-indexer`:
 
 - `createIndexerRuntime({ transport, store, domain, now, schedule?, coordination?, options? })`: `IndexerRuntime`
   with `start(seed | null)`, `stop`, `pause`, `resume`, `hold`, `refresh(users?)`, `retry(users)`, `ensureUser`,
@@ -227,14 +415,14 @@ them).
 - `deleteSavedIndex`: deletes the saved folder under the lock on `hot`. Types in `index.ts`. Versions:
   `STORE_GENERATION`, `TAB_PROTOCOL`, `INDEX_FILE_VERSION`.
 
-`@/libs/indexer/idb`: `createIdbStore(name, options?)`, the IndexedDB store, options as the memory store's.
+`@synonymdev/pubky-indexer/idb`: `createIdbStore(name, options?)`, the IndexedDB store, options as the memory store's.
 
-`@/libs/indexer/worker`: `createWorkerStore(port, name)`, a `ServedStore` answered over `port`, and
+`@synonymdev/pubky-indexer/worker`: `createWorkerStore(port, name)`, a `ServedStore` answered over `port`, and
 `serveStore(host, open)`, the worker's end, for any store with meta values; one without a bulk read answers
 `readScopes` a scope at a time (Portability).
 
-`@/libs/indexer/social`: `createSocialIndexer` (`SocialIndexer`: the runtime's calls except `ensureLeaf`, plus `view`,
-`request` for a nexus `/v1` request answered locally, rankings and post text search over the network included
+`@synonymdev/pubky-indexer/social`: `createSocialIndexer` (`SocialIndexer`: the runtime's calls except `ensureLeaf`, plus `view`,
+`request` for a nexus-shaped `/v1` request answered locally (app compatibility: a host that already speaks that API can swap its backend for the local index; new code reads `view()`), rankings and post text search over the network included
 (`search.ts`), `ready`, `whenSynced`, `ensurePost`, `ensureProfile`, `ensureFile`, `stats`, `diagnostics`), the query
 errors `InvalidQueryError` and `UnavailableQueryError`, the feature table `CAPABILITIES` (`capabilityFor`; every
 unavailable error and every scoped answer names one of its ids), `SOCIAL_ACTIVITY`, `createSocialDomain`, `buildSocialView`,
@@ -243,7 +431,7 @@ following them, the seed's replies, shares, mentions and tags reaching them, and
 are held, so an empty list proves nothing older), their types (`social/index.ts`), `SocialStats` with who one more hop adds.
 Each `SocialChange` names the authors it changed, its kinds, the users whose counts and the posts and users whose tags
 it moved, so an app keeping answers beside its pages reads those again.
-`@/libs/indexer/social/legacy`: `legacySocialTree` (pass as `legacyTree` to read the tree every account wrote
+`@synonymdev/pubky-indexer/social/legacy`: `legacySocialTree` (pass as `legacyTree` to read the tree every account wrote
 before social v1), `readLegacyFile`, `legacyFileUri`, `LegacyFile`.
 
 ## Portability
@@ -251,7 +439,7 @@ before social v1), `readLegacyFile`, `legacyFileUri`, `LegacyFile`.
 The library runs wherever a store and a transport can be handed to it: a browser tab, a worker, Node 20 or later, and
 React Native with the polyfills below. No module of the library reads a global at import time, each reads one when it
 uses it, and the main entry imports no package at all (`imports.gate.test.ts`). The entries split by what they pull in:
-`@/libs/indexer` the runtime and the memory store, `@/libs/indexer/idb` the IndexedDB store on Dexie, `/worker` a store
+`@synonymdev/pubky-indexer` the runtime and the memory store, `/idb` the IndexedDB store on Dexie, `/worker` a store
 run in a worker, `/social` the social domain on `pubky-social-specs`, `/social/legacy` the older tree.
 
 | global                                     | used by                                     | without it                                     |
@@ -266,8 +454,8 @@ run in a worker, `/social` the social domain on `pubky-social-specs`, `/social/l
 | `PerformanceObserver` (`longtask`)         | `diagnostics().mainThread`                  | `null`                                         |
 | `CompressionStream`, `DecompressionStream` | saved files (`indexFile.ts`)                | the saved index fails `unavailable`; leave off |
 | `crypto.subtle`, `crypto.getRandomValues`  | saved index folder tag, `createIndexSealer` | needed only with `savedIndex`                  |
-| `indexedDB`                                | `@/libs/indexer/idb` (Dexie), at open       | use another store                              |
-| `Worker`                                   | `@/libs/indexer/worker`, made by the app    | `createIdbStore` on the same thread            |
+| `indexedDB`                                | `/idb` (Dexie), at open                     | use another store                              |
+| `Worker`                                   | `/worker`, made by the host                | `createIdbStore` on the same thread            |
 
 Time and timers the runtime takes injected (`now`, `schedule`); the slice reads `performance.now` and
 `scheduler.yield` per call, so a test controls both with stubs (`concurrency.test.ts`, `workCount.fixtures.ts`).
@@ -280,7 +468,7 @@ both stores call, so a new backend, SQLite on React Native for one, writes rows 
 rules. To prove it, register the contract suite in a test of the new store:
 
 ```ts
-import { describeIndexStoreContract, type Payload } from './store.contract';
+import { describeIndexStoreContract, type Payload } from '@synonymdev/pubky-indexer/testing';
 
 describeIndexStoreContract('sqlite', (options) => createSqliteStore<Payload>(openTestDatabase(), options));
 ```
@@ -371,7 +559,7 @@ never trimmed. Unsealed, they are plain gzip under `/priv`: the homeserver's ope
 - From the lookup, the homeserver a user's PKARR packet names and when it was signed; `null` only for a proven miss.
 - The event stream per user list: forward and reverse, `limit` up to 1000, at most 50 users, path prefixes, and each
   event's cursor, author, kind, path and content hash for a PUT (BLAKE3, base64, which the social domain checks).
-- Public file reads addressed to the homeserver itself (the app uses path-addressed storage, a simple GET), and the
+- Public file reads addressed to the homeserver itself (path-addressed storage, a simple GET), and the
   user's own storage for the saved index: list, read, write, delete, and WebDAV `LOCK`/`UNLOCK` (423 while held, 412
   for a write whose lock expired, 405 without locks, then folds run unlocked).
 - A log that only grows: no event deleted, a later write of a path adds an event.
