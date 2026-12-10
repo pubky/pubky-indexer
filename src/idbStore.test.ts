@@ -1,5 +1,5 @@
 // @vitest-environment node
-import Dexie from 'dexie';
+import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DAY_MS, FOLLOWS, NOW, type Post, postPath, testDomain } from './crawler.fixtures.ts';
 import { MAX_CURSOR } from './cursor.ts';

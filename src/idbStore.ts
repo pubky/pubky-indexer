@@ -1,4 +1,4 @@
-import Dexie, { cmp, type IndexableTypeArrayReadonly } from 'dexie';
+import { Dexie, cmp, type IndexableTypeArrayReadonly } from 'dexie';
 import { yieldIfSpent } from './concurrency.ts';
 import type { Coverage, Cursor, Entry, MergedRuns, RecordEntry } from './indexer.types.ts';
 import {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import Dexie from 'dexie';
+import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createIdbStore } from './idbStore.ts';
 import { IndexerError } from './indexer.errors.ts';
