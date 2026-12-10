@@ -1,0 +1,119 @@
+{
+  "name": "@synonymdev/pubky-indexer",
+  "version": "0.1.0",
+  "description": "A client-side indexer for Pubky: crawls a social scope from homeservers into a local store and answers queries from it.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pubky/pubky-indexer.git"
+  },
+  "homepage": "https://github.com/pubky/pubky-indexer#readme",
+  "bugs": {
+    "url": "https://github.com/pubky/pubky-indexer/issues"
+  },
+  "keywords": [
+    "pubky",
+    "indexer",
+    "homeserver",
+    "indexeddb"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./idb": {
+      "types": "./dist/idb/index.d.ts",
+      "import": "./dist/idb/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "import": "./dist/worker/index.js"
+    },
+    "./social": {
+      "types": "./dist/social/index.d.ts",
+      "import": "./dist/social/index.js"
+    },
+    "./social/legacy": {
+      "types": "./dist/social/legacy/index.d.ts",
+      "import": "./dist/social/legacy/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "idb": [
+        "./dist/idb/index.d.ts"
+      ],
+      "worker": [
+        "./dist/worker/index.d.ts"
+      ],
+      "social": [
+        "./dist/social/index.d.ts"
+      ],
+      "social/legacy": [
+        "./dist/social/legacy/index.d.ts"
+      ],
+      "testing": [
+        "./dist/testing/index.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "dexie": "^4",
+    "pubky-social-specs": "^1.0.0",
+    "vitest": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "dexie": {
+      "optional": true
+    },
+    "pubky-social-specs": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@types/node": "26.6.6",
+    "@vitest/browser": "5.0.5",
+    "@vitest/browser-playwright": "5.0.5",
+    "dexie": "4.4.7",
+    "fake-indexeddb": "6.2.7",
+    "playwright": "1.64.1",
+    "pubky-social-specs": "1.0.0",
+    "publint": "^0.3.25",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  }
+}
