@@ -1,7 +1,7 @@
 import type { PathGroup } from './domain.types.ts';
-import type { PathPattern } from './pathPattern.ts';
 import { type Epoch, NO_EPOCH } from './epoch.ts';
 import type { Coverage, Cursor, Entry, MergedRuns, RecordEntry, Run, RunMeta } from './indexer.types.ts';
+import type { PathPattern } from './pathPattern.ts';
 import type { TimeSample } from './timeTable.ts';
 
 /** A run's scope: one author's paths of one group on one homeserver. The store keeps each scope merged. */
