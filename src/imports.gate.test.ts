@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The indexer stays a standalone library so it can move out of the app, run in a worker and be tested
- * without the app's setup: no app aliases, no relative path out of this folder, no SDK. The app reaches
- * the network and storage through the injected transport instead.
+ * The indexer stays a standalone library that runs in a worker and is tested on its own: no path aliases, no relative
+ * path out of the source folder, no SDK. The host reaches the network and storage through the injected transport.
  */
 
-const ROOT = join(__dirname, '../../..');
-const INDEXER = __dirname;
+const INDEXER = dirname(fileURLToPath(import.meta.url));
+const ROOT = dirname(INDEXER);
 /** The older social tree: optional, so nothing else in the library may depend on it. */
 const LEGACY = join(INDEXER, 'social', 'legacy');
 
@@ -59,7 +59,7 @@ function importSpecifiers(source: string): string[] {
 
 /** Why `specifier`, imported from `file`, breaks the library's isolation, or `null` when it does not. */
 function forbiddenImport(file: string, specifier: string): string | null {
-  if (specifier.startsWith('@/')) return 'app alias';
+  if (specifier.startsWith('@/')) return 'path alias';
   if (SDK.test(specifier)) return 'SDK';
   if (specifier.startsWith('.')) {
     const target = relative(INDEXER, resolve(dirname(file), specifier));
@@ -70,29 +70,6 @@ function forbiddenImport(file: string, specifier: string): string | null {
 
 const ALLOWED = ['./run', './nested/thing', '../indexer/run', 'vitest', 'node:fs', '@synonymdev/pubkyx'];
 
-/** The library's entry points: app code imports it through these alone. */
-const ENTRIES = ['', 'idb', 'worker', 'social', join('social', 'legacy')];
-const ALIAS = '@/libs/indexer';
-
-/** Why `specifier`, imported from app code in `file`, reaches past the entry points, or `null` when it does not. */
-function deepImport(file: string, specifier: string): string | null {
-  const isEntry = (path: string) => ENTRIES.some((entry) => [entry, join(entry, 'index')].includes(path));
-  if (specifier === ALIAS || specifier.startsWith(`${ALIAS}/`)) {
-    return isEntry(
-      specifier
-        .slice(ALIAS.length + 1)
-        .split('/')
-        .join(sep),
-    )
-      ? null
-      : 'deep alias';
-  }
-  if (!specifier.startsWith('.')) return null;
-  const target = relative(INDEXER, resolve(dirname(file), specifier));
-  if (target.startsWith('..') || isAbsolute(target)) return null;
-  return isEntry(target) ? null : 'deep relative path';
-}
-
 describe('indexer import isolation', () => {
   const files = sourceFiles(INDEXER);
 
@@ -102,7 +79,7 @@ describe('indexer import isolation', () => {
     expect(names).toEqual(expect.arrayContaining(['merge.ts', 'run.ts', 'imports.gate.test.ts']));
   });
 
-  it('imports nothing from the app, from outside the folder or from the SDK', () => {
+  it('imports no alias, nothing from outside the folder and nothing from the SDK', () => {
     const offenders: string[] = [];
     for (const file of files) {
       for (const specifier of importSpecifiers(readFileSync(file, 'utf8'))) {
@@ -152,38 +129,6 @@ describe('indexer import isolation', () => {
     expect([...external]).toEqual([]);
   });
 
-  it('lets app code import the library only through its entry points', () => {
-    const offenders: string[] = [];
-    for (const file of sourceFiles(join(ROOT, 'src'))) {
-      if (file.startsWith(`${INDEXER}${sep}`)) continue;
-      for (const specifier of importSpecifiers(readFileSync(file, 'utf8'))) {
-        const reason = deepImport(file, specifier);
-        if (reason !== null) offenders.push(`${relative(ROOT, file)}: ${specifier} (${reason})`);
-      }
-    }
-
-    expect(offenders).toEqual([]);
-  });
-
-  it.each([
-    ['@/libs/indexer/idbStore', 'deep alias'],
-    ['@/libs/indexer/social/socialIndexer', 'deep alias'],
-    ['../../libs/indexer/runtime.types', 'deep relative path'],
-  ])('rejects the deep import %j from app code', (specifier, reason) => {
-    expect(deepImport(join(ROOT, 'src', 'core', 'services', 'x.ts'), specifier)).toBe(reason);
-  });
-
-  it.each([
-    '@/libs/indexer',
-    '@/libs/indexer/idb',
-    '@/libs/indexer/worker',
-    '@/libs/indexer/social',
-    '@/libs/indexer/social/legacy',
-    '../../libs/indexer/social',
-  ])('allows the entry %j from app code', (specifier) => {
-    expect(deepImport(join(ROOT, 'src', 'core', 'services', 'x.ts'), specifier)).toBeNull();
-  });
-
   it('finds static, type, side-effect, re-export and dynamic imports, and skips comments', () => {
     const source = [
       "import { a } from './a';",
@@ -198,7 +143,7 @@ describe('indexer import isolation', () => {
   });
 
   it.each([
-    ['@/libs/error/error.factories', 'app alias'],
+    ['@/libs/error/error.factories', 'path alias'],
     ['@synonymdev/pubky', 'SDK'],
     ['@synonymdev/pubky/dist/index', 'SDK'],
     ['../error/error', 'leaves the indexer folder'],
