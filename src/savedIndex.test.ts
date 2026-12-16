@@ -23,12 +23,7 @@ import type { Domain } from './domain.types.ts';
 import { contactEpoch, restoreEpoch } from './epoch.ts';
 import { FakeIndexFiles, FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
 import { createIndexerRuntime } from './indexer.ts';
-import {
-  HomeserverUnreachableError,
-  IndexFileLockedError,
-  RateLimitedError,
-  StorageFullError,
-} from './indexer.errors.ts';
+import { HomeserverUnreachableError, IndexFileLockedError, RateLimitedError, StorageFullError } from './indexer.errors.ts';
 import type { Cursor, Entry, Run } from './indexer.types.ts';
 import {
   decodeIndexFile,
