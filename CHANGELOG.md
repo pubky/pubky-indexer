@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Synced with the app at `b802568c5` (`origin/feat/indexer`).
+Synced with the app at `7c542f430` (`origin/feat/indexer`).
 
 - `GetPublicRequest`, and the other transport read requests, carry a `priority`. A transport may send an `idle` read behind the host's other requests, as a browser's `fetch` priority `low` does, or ignore it. `Priority` is exported.
 - `backfill` takes `{ force?, priority? }` as its options (`BackfillOptions`, exported). A step nobody waits for yet queues behind those someone does.
@@ -21,6 +21,11 @@ Synced with the app at `b802568c5` (`origin/feat/indexer`).
 - Fix: a delta keeps to its writer's share of the budget (the budget split among the writers the last listing found). On a homeserver without locks nothing folds, so a delta was the writer's whole index, untrimmed.
 - `StorageFullError` (exported): a transport throws it when the user's storage refuses a write as over quota (507). The runtime reports it as the saved index's error and saves no more until it starts again; the refused write lands nothing, so the folder stays readable.
 - Fix: a fold deletes the packs of any layout `hot` does not name, such as those a fold that lost its lock wrote.
+- Fix: a fold deletes the packs outside the layout `hot` names before it writes anything, so packs a reshard cut short by a full storage left behind no longer take the room the next fold needs.
+- `indexerLock` (runtime option, off by default): with `savedIndex`, while another writer, such as an always-on indexer the user runs, holds the WebDAV lock on `indexer.lock` in the transport's index root, the run crawls nothing and writes nothing to the folder. It loads the files again every 30 s, takes the members from `hot` and still serves requests, visits and fills; once the lock lapses it syncs at once. The status says `indexedElsewhere`, and the log an `indexer` event at each change. The lock is looked at without taking it, so the holder is never refused.
+- Breaking for transports: `IndexFiles.delete` without a lock throws `IndexFileLockedError` while another holder has the path, deleting nothing, as a homeserver answers 423. That is how the indexer lock is looked at: its path holds no file, so the delete otherwise changes nothing.
+- A saved file holding runs of groups the domain does not read, another writer's leaves (`post:<id>`, `profile`), applies without them instead of being refused whole, and names them to the host (`onSavedLeaves`). The social indexer visits each leaf it does not hold once. A fold of this library drops such runs.
+- The social view counts a reply, repost or mention aimed at the seed by anyone outside the members (a visited or referenced author), in its edges and so in the seed's notifications; their other edges still count for nobody.
 
 ## 0.1.0
 
