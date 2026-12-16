@@ -598,7 +598,7 @@ hex digits of the SHA-256 of the domain's sorted group ids, so a deploy reading 
 - `d/<writer>`, one per device: what changed in its store since its changes were last folded.
 
 Files are gzipped positional JSON (`indexFile.ts`, format version 6, specified for other programs in
-`saved-index-format.md`), records with their data and hash, each payload checked by the domain's `reviveData`. With
+[`src/saved-index-format.md`](src/saved-index-format.md)), records with their data and hash, each payload checked by the domain's `reviveData`. With
 `savedContent: false`, records the domain renders from (`needsBody` of `render`) are written without their data, within
 an 8 MB budget; a loading device fetches them as any record stored without its file, before it shows them. Same format,
 so a folder holds files of both. A change in what a build verifies or guarantees before it stores is a format
