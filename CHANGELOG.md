@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Synced with the app at `c57f9cb5b` (`origin/feat/indexer`).
+Synced with the app at `d91ed1475` (`origin/feat/indexer`).
 
 - `GetPublicRequest`, and the other transport read requests, carry a `priority`. A transport may send an `idle` read behind the host's other requests, as a browser's `fetch` priority `low` does, or ignore it. `Priority` is exported.
 - `backfill` takes `{ force?, priority? }` as its options (`BackfillOptions`, exported). A step nobody waits for yet queues behind those someone does.
@@ -13,7 +13,7 @@ Synced with the app at `c57f9cb5b` (`origin/feat/indexer`).
 - Fix: `postKnownAbsent` no longer calls a post absent while the view holds it, or while its author's records list it waiting for its file. Such a post now gets a `post` hint, so a read loads it on demand instead of waiting for the fill. `SocialView` gains `postAwaitingFile`.
 - Breaking for transports: `IndexFiles.lock` throws `IndexFileLockedError` on a storage without locks, as if another holder had the path. A device there writes only its own delta: nothing folds, nothing deletes a shared file, and `deleteSavedIndex` is refused. Before, folds ran unlocked and two of them at once lost work.
 - `savedContent` (runtime option, `SavedIndexParams.content`): off, the saved index keeps records the domain renders from, a post's or a profile's file, as pointers and hashes. On by default, since a device starting from pointers fetches each post and profile before its first screen shows them. Devices on either setting share a folder.
-- `src/saved-index-format.md` specifies the saved index format, version 7, for other programs that read or write the folder. `indexFile.spec.test.ts` reads its example back byte for byte.
+- `src/saved-index-format.md` specifies the saved index format, version 6, for other programs that read or write the folder. `indexFile.spec.test.ts` reads its example back byte for byte.
 - A capped hop keeps whom more members of the hop before follow, then the lower key, so two writers pick the same members.
 - Fix: a fold counts what the budget left out of a pack as shared, so the next save neither sends it again nor folds again. A reader still crawls the ranges the files lack.
 - Fix: a saved file that unpacks past `INDEX_FILE_MAX_BYTES` (64 MB, eight times the default budget) is refused, however small it is packed. A writer trims a file that would unpack past it, data first, as it trims one over budget.
@@ -26,7 +26,8 @@ Synced with the app at `c57f9cb5b` (`origin/feat/indexer`).
 - Breaking for transports: `IndexFiles.delete` without a lock throws `IndexFileLockedError` while another holder has the path, deleting nothing, as a homeserver answers 423. That is how the indexer lock is looked at: its path holds no file, so the delete otherwise changes nothing.
 - A saved file holding runs of groups the domain does not read, another writer's leaves (`post:<id>`, `profile`), applies without them instead of being refused whole, and names them to the host (`onSavedLeaves`). The social indexer visits each leaf it does not hold once. The store never takes such runs in.
 - The social view counts a reply, repost or mention aimed at the seed by anyone outside the members (a visited or referenced author), in its edges and so in the seed's notifications; their other edges still count for nobody.
-- Breaking: the saved index moves to format and folder 7. A fold carries the leaves it reads, from `hot`, the packs and the deltas it folds, into the file of the leaf author's bucket, so a device that writes while the other writer is away no longer erases what that writer collected. It leaves out only a leaf whose author is a member, or one read from a log it cannot prove live, and names a delta holding leaves folded only once a file it wrote holds them. A trim drops leaf data before any hop's, and leaf history only once every hop's windowed history is gone. Version 6 folds dropped leaves, so their folder is no longer read.
+- A fold carries the leaves it reads, from `hot`, the packs and the deltas it folds, into the file of the leaf author's bucket, so a device that writes while the other writer is away no longer erases what that writer collected. It leaves out only a leaf whose author is a member, or one read from a log it cannot prove live, and names a delta holding leaves folded only once a file it wrote holds them. A trim drops leaf data before any hop's, and leaf history only once every hop's windowed history is gone. This is a writer's duty within format 6: a version 6 reader already reads files with leaf runs, so the folder stays at 6.
+- A transport may answer a lookup as `partial` (`ResolvedHomeserver.partial`) when some resolver gave no answer. The crawler uses and keeps it, written with `resolvedAt` 0, and looks the user up again at the next sync instead of after 6 h.
 
 ## 0.1.0
 
