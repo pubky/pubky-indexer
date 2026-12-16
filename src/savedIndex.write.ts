@@ -16,7 +16,7 @@ import { evictBelow } from './merge.ts';
 import type { Applied, Checks } from './savedIndex.apply.ts';
 import { newChecks } from './savedIndex.apply.ts';
 import { holdsRange, keptOf, knownOf, type KnownScopes, knowsAll, unknownRuns } from './savedIndex.known.ts';
-import { bucketOf, deltaPath, hotPath, packPath, type SavedState } from './savedIndex.layout.ts';
+import { bucketOf, deltaPath, hotPath, packPath, type SavedState, withoutData } from './savedIndex.layout.ts';
 import { fullGroupsOf, scopeId } from './store.helpers.ts';
 import type { HomeserverState, IndexStore, ScopeKey, ScopesExport, UserHomeserver } from './store.types.ts';
 import { buildTimeTable, cursorAt } from './timeTable.ts';
@@ -73,6 +73,8 @@ interface WriterContext<D> {
   seed: string;
   writer: string;
   now: () => number;
+  /** Whether files keep the data of records the domain renders from (`SavedIndexParams.content`); true when unset. */
+  content?: boolean;
   /** The timers that refresh a lock held. */
   schedule: Schedule;
   hops: number;
@@ -107,6 +109,16 @@ export function createWriter<D>(params: WriterContext<D>) {
   const groups = domain.groups.map(({ id }) => id);
   const windowGroups = new Set(domain.groups.filter(({ history }) => history === 'window').map(({ id }) => id));
   const fullGroups = fullGroupsOf(domain.groups);
+  /** Without content, a record the domain renders from goes without its data: a device fetches it from its author. */
+  const saved = (runs: Run<D>[]): Run<D>[] =>
+    params.content === false
+      ? runs.map((run) => ({
+          ...run,
+          entries: run.entries.map((entry) =>
+            entry.kind === 'record' && domain.needsBody(entry.path) === 'render' ? withoutData(entry) : entry,
+          ),
+        }))
+      : runs;
 
   /**
    * Runs `work` holding the lock on `path`, refreshed every `lockRefreshMs` for as long as it runs, then released. A
@@ -192,7 +204,7 @@ export function createWriter<D>(params: WriterContext<D>) {
       windowDays: params.windowDays,
       members,
       homeservers,
-      runs,
+      runs: saved(runs),
     };
   }
 
