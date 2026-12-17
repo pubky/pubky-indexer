@@ -345,7 +345,6 @@ async function benchSize(n) {
   const readyMs = performance.now() - t0;
   await indexer.whenSynced();
   const coldMs = performance.now() - t0;
-  const peakCold = await watch.stop();
   const synced = indexer.log().find((e) => e.kind === 'sync.ended');
   const activity = indexer.activity().totals;
 
@@ -355,6 +354,8 @@ async function benchSize(n) {
   const firstSaveMs = written ? performance.now() - s0 : null;
   const folded = await waitForLog(indexer, (e) => e.kind === 'saved.written' && e.folded, 180_000);
   const foldMs = folded ? performance.now() - s0 : null;
+  // Through the first save: a new device's first fold copies the index it writes.
+  const peakCold = await watch.stop();
   const files = [...network.indexFiles.files].map(([p, bytes]) => ({ path: p, bytes: bytes.length }));
   const savedBytes = files.reduce((sum, f) => sum + f.bytes, 0);
   const largest = files.reduce((a, f) => (f.bytes > (a?.bytes ?? -1) ? f : a), null);
@@ -508,7 +509,7 @@ function markdown(results) {
     ...Object.keys(results[0].queries).map((q) =>
       row(`${q}, p50 / p95 ms (items)`, (r) => `${r.queries[q].p50} / ${r.queries[q].p95} (${r.queries[q].items})`),
     ),
-    row('heap MB: peak cold / retained after sync', (r) => `${r.heapMb.peakCold} / ${r.heapMb.retainedAfterSync}`),
+    row('heap MB: peak cold and first save / retained after sync', (r) => `${r.heapMb.peakCold} / ${r.heapMb.retainedAfterSync}`),
     row('heap MB: peak reads / peak new device', (r) => `${r.heapMb.peakReads} / ${r.heapMb.peakNewDevice}`),
     '',
   ];
