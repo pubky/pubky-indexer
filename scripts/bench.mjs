@@ -227,15 +227,28 @@ function percentiles(samples) {
   return { calls: sorted.length, p50: round(q(0.5)), p95: round(q(0.95)), max: round(sorted[sorted.length - 1]) };
 }
 
+/** Items in an answer, so a fast query is known to have answered something. */
+function sizeOf(answer) {
+  const json = answer?.json;
+  if (Array.isArray(json)) return json.length;
+  if (json && typeof json === 'object') {
+    const list = Object.values(json).find(Array.isArray);
+    return list ? list.length : Object.keys(json).length;
+  }
+  return 0;
+}
+
 async function timeCalls(make) {
   const samples = [];
+  let items = null;
   for (let i = 0; i < CALLS; i++) {
     const call = make(i);
     const t0 = performance.now();
-    await call();
+    const answer = await call();
     samples.push(performance.now() - t0);
+    if (i === 0) items = sizeOf(answer);
   }
-  return percentiles(samples);
+  return { ...percentiles(samples), items };
 }
 
 function waitForLog(indexer, test, ms) {
@@ -301,7 +314,7 @@ async function benchSize(n) {
     'home keys': await timeCalls(() => get(home)),
     'home page (keys + posts by ids)': await timeCalls(() => async () => {
       const keys = (await indexer.request({ url: home, method: 'GET' })).json.post_keys;
-      await indexer.request({
+      return indexer.request({
         url: '/v1/stream/posts/by_ids',
         method: 'POST',
         body: JSON.stringify({ post_ids: keys, viewer_id: seed }),
@@ -316,7 +329,7 @@ async function benchSize(n) {
       const id = p.slice(p.lastIndexOf('/') + 1);
       const by = p.slice('pubky://'.length, p.indexOf('/', 'pubky://'.length));
       await indexer.request({ url: `/v1/post/${by}/${id}?viewer_id=${seed}`, method: 'GET' });
-      await indexer.request({
+      return indexer.request({
         url: `/v1/stream/posts/keys?source=post_replies&viewer_id=${seed}&limit=10&author_id=${by}&post_id=${id}`,
         method: 'GET',
       });
@@ -327,6 +340,11 @@ async function benchSize(n) {
       get(`/v1/tags/hot?skip=0&limit=20&taggers_limit=20&timeframe=this_month&user_id=${seed}&reach=following`),
     ),
     bootstrap: await timeCalls(() => get(`/v1/bootstrap/${seed}`)),
+    // The parts of a bootstrap, through their own routes.
+    'all posts, newest 20': await timeCalls(() => get(`/v1/stream/posts/keys?source=all&viewer_id=${seed}&sorting=timeline&limit=20`)),
+    'influencers today': await timeCalls(() => get(`/v1/stream/users/ids?source=influencers&timeframe=today&preview=true&viewer_id=${seed}`)),
+    'recommended users': await timeCalls(() => get(`/v1/stream/users/ids?source=recommended&user_id=${seed}&limit=5&viewer_id=${seed}`)),
+    'hot tags today': await timeCalls(() => get('/v1/tags/hot?skip=0&limit=5&taggers_limit=5&timeframe=today')),
   };
   const peakReads = watchReads.stop();
   indexer.stop();
@@ -408,7 +426,7 @@ function markdown(results) {
     row('saved: files / total KB / largest KB', (r) => `${r.saved.files} / ${Math.round(r.saved.bytes / 1024)} / ${Math.round((r.saved.largest?.bytes ?? 0) / 1024)}`),
     row('new device from saved: ready / synced, ms', (r) => `${r.newDevice.readyMs} / ${r.newDevice.syncedMs}`),
     ...Object.keys(results[0].queries).map((q) =>
-      row(`${q}, p50 / p95 ms`, (r) => `${r.queries[q].p50} / ${r.queries[q].p95}`),
+      row(`${q}, p50 / p95 ms (items)`, (r) => `${r.queries[q].p50} / ${r.queries[q].p95} (${r.queries[q].items})`),
     ),
     row('heap MB: peak cold / retained after sync', (r) => `${r.heapMb.peakCold} / ${r.heapMb.retainedAfterSync}`),
     row('heap MB: peak reads / peak new device', (r) => `${r.heapMb.peakReads} / ${r.heapMb.peakNewDevice}`),
