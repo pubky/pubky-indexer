@@ -1,6 +1,6 @@
 {
   "name": "@synonymdev/pubky-indexer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A client-side indexer for Pubky: crawls a social scope from homeservers into a local store and answers queries from it.",
   "license": "MIT",
   "type": "module",

@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
-Synced with the app at `7af076b47` (`origin/feat/indexer`).
+Synced with the app at `338a760e8` (`origin/feat/indexer`).
 
 - Perf: `influencers` scores from per-view activity times, and builds a member's follow times only when they were active in the timeframe; a post stream sorts only the page asked and the next one; the view makes each author's root posts once; a homeserver's median answer time is taken again only after a new answer; the memory store keeps its records waiting for a file apart from the rest and copies a page of them in slices. Answers are unchanged.
 - Perf: reading a saved file yields between entries, as writing one does, so a large `hot` no longer holds a page's thread in one task; a target a saved file names is checked once per read rather than at every tag and reply; a stored path is named by parsing its URI once; a post's URI is spelled once per view.
