@@ -54,7 +54,7 @@ export type {
   RuntimeStatusJson,
   SavedIndexStatus,
 } from './runtime.types.ts';
-export { TAB_PROTOCOL } from './runtime.types.ts';
+export { SYNC_INTERVAL_MS, TAB_PROTOCOL } from './runtime.types.ts';
 export { deleteSavedIndex } from './savedIndex.layout.ts';
 export { STORE_GENERATION, storeName, storeNames } from './store.helpers.ts';
 export type { IndexStore, MarkVerdict, StoreOptions, Visit } from './store.types.ts';
