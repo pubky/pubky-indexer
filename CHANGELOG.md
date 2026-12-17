@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-Synced with the app at `7b6a95927` (`origin/feat/indexer`).
+Synced with the app at `9fd7a590c` (`origin/feat/indexer`).
 
+- Perf: `influencers` scores from per-view activity times, and builds a member's follow times only when they were active in the timeframe; a post stream sorts only the page asked and the next one; the view makes each author's root posts once; a homeserver's median answer time is taken again only after a new answer; the memory store keeps its records waiting for a file apart from the rest and copies a page of them in slices. Answers are unchanged.
 - `GetPublicRequest`, and the other transport read requests, carry a `priority`. A transport may send an `idle` read behind the host's other requests, as a browser's `fetch` priority `low` does, or ignore it. `Priority` is exported.
 - `backfill` takes `{ force?, priority? }` as its options (`BackfillOptions`, exported). A step nobody waits for yet queues behind those someone does.
 - Stream page hints look one page ahead, so a reader can load that history while the page is read.
