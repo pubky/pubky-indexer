@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import inspector from 'node:inspector';
 import path from 'node:path';
+import v8 from 'node:v8';
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, createMediaHasher } from 'pubky-social-specs';
 import { FakeNetwork } from '../src/fakeNetwork.ts';
 import { createMemoryStore } from '../src/memoryStore.ts';
@@ -226,6 +227,42 @@ function heapWatch(label) {
   };
 }
 
+/** Bytes allocated while it runs: the heap's growth between collections, from the heap before and after each. */
+function allocWatch() {
+  const used = () => v8.getHeapStatistics().used_heap_size;
+  const profiler = new v8.GCProfiler();
+  const start = used();
+  profiler.start();
+  return {
+    stop() {
+      const end = used();
+      let last = start;
+      let total = 0;
+      for (const { beforeGC, afterGC } of profiler.stop().statistics) {
+        total += beforeGC.heapStatistics.usedHeapSize - last;
+        last = afterGC.heapStatistics.usedHeapSize;
+      }
+      return total + end - last;
+    },
+  };
+}
+
+/** The store, counting the calls that read records still to fetch and the records they hand out. */
+function countingUnfilled(store, counts) {
+  return new Proxy(store, {
+    get(target, key) {
+      const value = target[key];
+      if (typeof key !== 'string' || !key.startsWith('readUnfilled') || typeof value !== 'function') return value;
+      return async (...args) => {
+        const out = await value.apply(target, args);
+        counts.calls += 1;
+        counts.records += Array.isArray(out) ? out.length : out.items.length;
+        return out;
+      };
+    },
+  });
+}
+
 function liveWatch(label) {
   const t0 = performance.now();
   const series = [];
@@ -329,12 +366,16 @@ async function benchSize(n) {
   const generateMs = Math.round(performance.now() - g0);
   const seed = world.users[0];
   const domain = createSocialDomain();
-  const storeOf = () => createMemoryStore({ groups: domain.groups });
+  // As the app makes it: only the records whose file the domain fetches are listed to fetch.
+  const storeOf = () => createMemoryStore({ filePaths: domain.filePaths, groups: domain.groups });
   const options = { savedIndex: true };
 
   const heapBefore = heapNow();
   const watch = heapWatch('cold');
-  let indexer = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
+  const allocated = allocWatch();
+  const unfilled = { calls: 0, records: 0 };
+  const coldStore = countingUnfilled(storeOf(), unfilled);
+  let indexer = createSocialIndexer({ transport: transportOf(network), store: coldStore, now: () => Date.now(), options });
   // When the view changed and how much, to tell a late `ready` from a slow build.
   const changes = [];
   const t0 = performance.now();
@@ -345,6 +386,8 @@ async function benchSize(n) {
   const readyMs = performance.now() - t0;
   await indexer.whenSynced();
   const coldMs = performance.now() - t0;
+  const coldAllocated = allocated.stop();
+  const coldUnfilled = { ...unfilled };
   const synced = indexer.log().find((e) => e.kind === 'sync.ended');
   const activity = indexer.activity().totals;
 
@@ -478,6 +521,9 @@ async function benchSize(n) {
       eventsPerS: Math.round(activity.events / (coldMs / 1000)),
       recordsPerS: Math.round((activity.events + activity.files) / (coldMs / 1000)),
       msPer1000Events: Math.round((coldMs / Math.max(1, activity.events)) * 1000 * 10) / 10,
+      allocatedMb: mb(coldAllocated),
+      unfilledReads: coldUnfilled.calls,
+      unfilledRecords: coldUnfilled.records,
       changes: changes.length,
       firstChanges: changes.slice(0, 12),
       log: coldLog,
@@ -526,6 +572,8 @@ function markdown(results) {
     row('cold: events read / files fetched', (r) => `${r.cold.events} / ${r.cold.files}`),
     row('cold: records per s', (r) => r.cold.recordsPerS),
     row('cold: ms per 1000 events', (r) => r.cold.msPer1000Events),
+    row('cold: MB allocated through the sync', (r) => r.cold.allocatedMb),
+    row('cold: reads of the records to fetch / records they gave', (r) => `${r.cold.unfilledReads} / ${r.cold.unfilledRecords}`),
     row('saved: first save after sync, ms', (r) => r.saved.firstSaveMs),
     row('saved: folded save after sync, ms', (r) => r.saved.foldMs ?? 'not seen'),
     row('saved: save after a later sync, ms', (r) => (r.saved.laterSaveMs === null ? 'not seen' : `${r.saved.laterSaveMs}${r.saved.laterFolded ? ' (folded)' : ''}`)),
