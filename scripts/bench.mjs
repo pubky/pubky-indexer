@@ -81,7 +81,8 @@ function at(ms, build) {
 
 /**
  * Members 0..n-1, member 0 the seed. Follows and authors are picked by a Zipf-like popularity, so a few people get
- * most follows and replies, as on a real network. Everything lands in the last 28 days, inside the crawl window.
+ * most follows and replies, as on a real network. Everything lands in the last 28 days, inside the crawl window, up to
+ * a minute ago, so the "today" rankings have something to rank.
  */
 function generate(n, seed = 1) {
   const rand = prng(seed + n);
@@ -125,9 +126,9 @@ function generate(n, seed = 1) {
   const slots = [];
   for (let i = 0; i < n; i++) {
     const posts = i === 0 ? 30 : Math.min(200, Math.floor(-Math.log(1 - rand()) * 15));
-    for (let k = 0; k < posts; k++) slots.push({ i, t: start + DAY_MS + Math.floor(rand() * 26 * DAY_MS), kind: 'post' });
+    for (let k = 0; k < posts; k++) slots.push({ i, t: start + DAY_MS + Math.floor(rand() * 27 * DAY_MS - 60_000), kind: 'post' });
     const tags = Math.floor(posts * 0.5);
-    for (let k = 0; k < tags; k++) slots.push({ i, t: start + DAY_MS + Math.floor(rand() * 26 * DAY_MS), kind: 'tag' });
+    for (let k = 0; k < tags; k++) slots.push({ i, t: start + DAY_MS + Math.floor(rand() * 27 * DAY_MS - 60_000), kind: 'tag' });
   }
   slots.sort((a, b) => a.t - b.t);
   const posted = [];
@@ -231,11 +232,9 @@ function percentiles(samples) {
 function sizeOf(answer) {
   const json = answer?.json;
   if (Array.isArray(json)) return json.length;
-  if (json && typeof json === 'object') {
-    const list = Object.values(json).find(Array.isArray);
-    return list ? list.length : Object.keys(json).length;
-  }
-  return 0;
+  if (Array.isArray(json?.post_keys)) return json.post_keys.length;
+  if (Array.isArray(json?.users)) return json.users.length;
+  return json && typeof json === 'object' ? 1 : 0;
 }
 
 async function timeCalls(make) {
@@ -281,7 +280,11 @@ async function benchSize(n) {
   const heapBefore = heapNow();
   const watch = heapWatch();
   const indexer = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
+  // When the view changed and how much, to tell a late `ready` from a slow build.
+  const changes = [];
   const t0 = performance.now();
+  indexer.onChange((c) => changes.push([Math.round(performance.now() - t0), c.authors.length, c.membersChanged ? 1 : 0]));
+  const startedAt = Date.now();
   indexer.start(seed);
   await indexer.ready();
   const readyMs = performance.now() - t0;
@@ -379,6 +382,9 @@ async function benchSize(n) {
       eventsPerS: Math.round(activity.events / (coldMs / 1000)),
       recordsPerS: Math.round((activity.events + activity.files) / (coldMs / 1000)),
       msPer1000Events: Math.round((coldMs / Math.max(1, activity.events)) * 1000 * 10) / 10,
+      changes: changes.length,
+      firstChanges: changes.slice(0, 12),
+      log: indexer.log().slice(0, 40).map(({ kind, at: when, ...rest }) => ({ kind, ms: Math.round(when - startedAt), ...rest })),
     },
     saved: {
       firstSaveMs: round(firstSaveMs),
