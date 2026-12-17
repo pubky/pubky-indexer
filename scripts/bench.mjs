@@ -315,7 +315,6 @@ async function benchSize(n) {
   const decode = JSON.parse(
     execFileSync(process.execPath, ['--experimental-transform-types', new URL('./bench-decode.mjs', import.meta.url).pathname, savedDir], {
       encoding: 'utf8',
-      env: { ...process.env, NODE_OPTIONS: '' },
     }),
   );
 
