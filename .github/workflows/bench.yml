@@ -15,6 +15,11 @@ on:
       base:
         description: 'A ref to bench in the same job, alternating with this one, for a before and after'
         default: ''
+      heap_profile:
+        description: 'Heap profiles instead of a comparison: live (a GC every 500 ms, profile at the highest) or alloc (everything allocated)'
+        type: choice
+        options: ['', live, alloc]
+        default: ''
 
 jobs:
   bench:
@@ -36,6 +41,7 @@ jobs:
           SIZES: ${{ inputs.sizes || '200 2000' }}
           BASE: ${{ inputs.base || (github.event_name == 'push' && github.event.before) || '' }}
           PROFILE: ${{ inputs.cpu_profile && 'true' || '' }}
+          BENCH_HEAP: ${{ inputs.heap_profile || '' }}
         run: |
           set -euo pipefail
           out="$PWD/bench-out"
@@ -44,7 +50,7 @@ jobs:
             [ -n "$PROFILE" ] && prof="--cpu-prof --cpu-prof-dir=$out/$2/prof"
             (cd "$1" && GITHUB_STEP_SUMMARY= BENCH_OUT="$out/$2" NODE_OPTIONS="$prof" npm run --silent bench -- $SIZES > /dev/null)
           }
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git cat-file -e "$BASE:scripts/bench.mjs" 2>/dev/null; then
+          if [ -n "$BENCH_HEAP" ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git cat-file -e "$BASE:scripts/bench.mjs" 2>/dev/null; then
             run . head
             cat "$out/head/bench.md" >> "$GITHUB_STEP_SUMMARY"
             exit 0

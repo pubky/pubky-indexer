@@ -3,6 +3,7 @@
 // Writes bench-out/bench-<members>.json and a Markdown table (to $GITHUB_STEP_SUMMARY when set).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import inspector from 'node:inspector';
 import path from 'node:path';
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, createMediaHasher } from 'pubky-social-specs';
 import { FakeNetwork } from '../src/fakeNetwork.ts';
@@ -16,6 +17,14 @@ const OUT = path.resolve(process.env.BENCH_OUT ?? 'bench-out');
 const HOMESERVERS = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LABELS = Array.from({ length: 60 }, (_, i) => `tag${i}`);
+// `live`: a forced GC every 500 ms gives the live heap over time, with a sampling heap profile at its highest and at the
+// end. `alloc`: one sampling profile of everything allocated, collected or not. Both slow the run; times are not
+// comparable with a run without.
+const HEAP = process.env.BENCH_HEAP ?? '';
+const session = HEAP ? new inspector.Session() : null;
+session?.connect();
+const inspect = (method, params = {}) =>
+  new Promise((resolve, reject) => session.post(method, params, (error, result) => (error ? reject(error) : resolve(result))));
 
 if (typeof globalThis.gc !== 'function') throw new Error('run with --expose-gc');
 if (SIZES.length === 0) SIZES.push(200, 2000);
@@ -202,18 +211,63 @@ function transportOf(network) {
   };
 }
 
-function heapWatch() {
+function heapWatch(label) {
   let peak = 0;
   const tick = () => (peak = Math.max(peak, process.memoryUsage().heapUsed));
   const timer = setInterval(tick, 20);
+  const live = HEAP ? liveWatch(label) : null;
   return {
-    stop: () => {
+    stop: async () => {
       clearInterval(timer);
       tick();
+      if (live) await live.stop();
       return peak;
     },
   };
 }
+
+function liveWatch(label) {
+  const t0 = performance.now();
+  const series = [];
+  let best = 0;
+  let highest = 0;
+  let peakAtMs = null;
+  let pending = Promise.resolve();
+  const name = () => `heap-${currentSize}-${label}`;
+  const started = inspect('HeapProfiler.startSampling', {
+    samplingInterval: 32768,
+    includeObjectsCollectedByMajorGC: HEAP === 'alloc',
+    includeObjectsCollectedByMinorGC: HEAP === 'alloc',
+  });
+  const sample = async () => {
+    globalThis.gc();
+    const live = process.memoryUsage().heapUsed;
+    series.push([Math.round(performance.now() - t0), mb(live)]);
+    highest = Math.max(highest, live);
+    // Written at once: a profile kept in memory would count in the next reading.
+    if (HEAP === 'live' && live > best + 16 * 1048576) {
+      best = live;
+      peakAtMs = Math.round(performance.now() - t0);
+      const { profile } = await inspect('HeapProfiler.getSamplingProfile');
+      fs.writeFileSync(path.join(OUT, `${name()}-peak.heapprofile`), JSON.stringify(profile));
+    }
+  };
+  const timer = setInterval(() => {
+    pending = pending.then(sample);
+  }, 500);
+  return {
+    stop: async () => {
+      clearInterval(timer);
+      await started;
+      await pending;
+      await sample();
+      const end = (await inspect('HeapProfiler.stopSampling')).profile;
+      fs.writeFileSync(path.join(OUT, `${name()}-end.heapprofile`), JSON.stringify(end));
+      fs.writeFileSync(path.join(OUT, `${name()}.json`), JSON.stringify({ mode: HEAP, liveMbPeak: mb(highest), peakAtMs, series }));
+    },
+  };
+}
+let currentSize = 0;
 
 const mb = (bytes) => Math.round((bytes / 1048576) * 10) / 10;
 
@@ -279,7 +333,7 @@ async function benchSize(n) {
   const options = { savedIndex: true };
 
   const heapBefore = heapNow();
-  const watch = heapWatch();
+  const watch = heapWatch('cold');
   const indexer = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
   // When the view changed and how much, to tell a late `ready` from a slow build.
   const changes = [];
@@ -291,7 +345,7 @@ async function benchSize(n) {
   const readyMs = performance.now() - t0;
   await indexer.whenSynced();
   const coldMs = performance.now() - t0;
-  const peakCold = watch.stop();
+  const peakCold = await watch.stop();
   const synced = indexer.log().find((e) => e.kind === 'sync.ended');
   const activity = indexer.activity().totals;
 
@@ -326,7 +380,7 @@ async function benchSize(n) {
   const get = (url) => () => indexer.request({ url, method: 'GET' });
   const home = `/v1/stream/posts/keys?source=following&viewer_id=${seed}&sorting=timeline&limit=10&observer_id=${seed}`;
   const homeKeys = (await indexer.request({ url: home, method: 'GET' })).json.post_keys ?? [];
-  const watchReads = heapWatch();
+  const watchReads = heapWatch('reads');
   const queries = {
     'home keys': await timeCalls(() => get(home)),
     'home page (keys + posts by ids)': await timeCalls(() => async () => {
@@ -363,11 +417,11 @@ async function benchSize(n) {
     'recommended users': await timeCalls(() => get(`/v1/stream/users/ids?source=recommended&user_id=${seed}&limit=5&viewer_id=${seed}`)),
     'hot tags today': await timeCalls(() => get('/v1/tags/hot?skip=0&limit=5&taggers_limit=5&timeframe=today')),
   };
-  const peakReads = watchReads.stop();
+  const peakReads = await watchReads.stop();
   indexer.stop();
 
   // Another device: an empty store that starts from the saved folder.
-  const watchWarm = heapWatch();
+  const watchWarm = heapWatch('newDevice');
   const device = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
   const w0 = performance.now();
   device.start(seed);
@@ -377,7 +431,7 @@ async function benchSize(n) {
   const warmSyncedMs = performance.now() - w0;
   const loaded = device.log().find((e) => e.kind === 'saved.loaded') ?? null;
   device.stop();
-  const peakWarm = watchWarm.stop();
+  const peakWarm = await watchWarm.stop();
 
   const round = (v) => (v === null ? null : Math.round(v));
   return {
@@ -460,6 +514,7 @@ function markdown(results) {
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];
 for (const n of SIZES) {
+  currentSize = n;
   const result = await benchSize(n);
   fs.writeFileSync(path.join(OUT, `bench-${n}.json`), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
