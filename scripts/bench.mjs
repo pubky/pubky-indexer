@@ -334,7 +334,7 @@ async function benchSize(n) {
 
   const heapBefore = heapNow();
   const watch = heapWatch('cold');
-  const indexer = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
+  let indexer = createSocialIndexer({ transport: transportOf(network), store: storeOf(), now: () => Date.now(), options });
   // When the view changed and how much, to tell a late `ready` from a slow build.
   const changes = [];
   const t0 = performance.now();
@@ -373,7 +373,7 @@ async function benchSize(n) {
   );
 
   const heapRetained = heapNow();
-  const view = indexer.view();
+  let view = indexer.view();
   const followees = view.following(seed).filter((u) => view.membershipOf(u) === 'member');
   const threads = world.posted.filter((p) => p.parent !== null).map((p) => p.parent);
   const seedPosts = world.posted.filter((p) => p.author === seed);
@@ -419,6 +419,10 @@ async function benchSize(n) {
   };
   const peakReads = await watchReads.stop();
   indexer.stop();
+  const coldLog = indexer.log().slice(0, 40).map(({ kind, at: when, ...rest }) => ({ kind, ms: Math.round(when - startedAt), ...rest }));
+  // The first device is let go, so the new device's heap is its own.
+  indexer = null;
+  view = null;
 
   // Another device: an empty store that starts from the saved folder.
   const watchWarm = heapWatch('newDevice');
@@ -452,7 +456,7 @@ async function benchSize(n) {
       msPer1000Events: Math.round((coldMs / Math.max(1, activity.events)) * 1000 * 10) / 10,
       changes: changes.length,
       firstChanges: changes.slice(0, 12),
-      log: indexer.log().slice(0, 40).map(({ kind, at: when, ...rest }) => ({ kind, ms: Math.round(when - startedAt), ...rest })),
+      log: coldLog,
     },
     saved: {
       firstSaveMs: round(firstSaveMs),
