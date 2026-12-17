@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Synced with the app at `d91ed1475` (`origin/feat/indexer`).
+Synced with the app at `c0b50ee64` (`origin/feat/indexer`).
 
 - `GetPublicRequest`, and the other transport read requests, carry a `priority`. A transport may send an `idle` read behind the host's other requests, as a browser's `fetch` priority `low` does, or ignore it. `Priority` is exported.
 - `backfill` takes `{ force?, priority? }` as its options (`BackfillOptions`, exported). A step nobody waits for yet queues behind those someone does.
@@ -26,8 +26,11 @@ Synced with the app at `d91ed1475` (`origin/feat/indexer`).
 - Breaking for transports: `IndexFiles.delete` without a lock throws `IndexFileLockedError` while another holder has the path, deleting nothing, as a homeserver answers 423. That is how the indexer lock is looked at: its path holds no file, so the delete otherwise changes nothing.
 - A saved file holding runs of groups the domain does not read, another writer's leaves (`post:<id>`, `profile`), applies without them instead of being refused whole, and names them to the host (`onSavedLeaves`). The social indexer visits each leaf it does not hold once. The store never takes such runs in.
 - The social view counts a reply, repost or mention aimed at the seed by anyone outside the members (a visited or referenced author), in its edges and so in the seed's notifications; their other edges still count for nobody.
-- A fold carries the leaves it reads, from `hot`, the packs and the deltas it folds, into the file of the leaf author's bucket, so a device that writes while the other writer is away no longer erases what that writer collected. It leaves out only a leaf whose author is a member, or one read from a log it cannot prove live, and names a delta holding leaves folded only once a file it wrote holds them. A trim drops leaf data before any hop's, and leaf history only once every hop's windowed history is gone. This is a writer's duty within format 6: a version 6 reader already reads files with leaf runs, so the folder stays at 6.
-- A transport may answer a lookup as `partial` (`ResolvedHomeserver.partial`) when some resolver gave no answer. The crawler uses and keeps it, written with `resolvedAt` 0, and looks the user up again at the next sync instead of after 6 h.
+- A fold carries the leaves it reads, from `hot`, the packs and the deltas it folds, into the file of the leaf author's bucket, so a device that writes while the other writer is away no longer erases what that writer collected. It leaves out only a leaf whose author is a member, or one read from a log it cannot prove live, and names a delta holding leaves folded only once a file it wrote holds them. A trim drops leaf data before any hop's, and leaf history only once every hop's windowed history is gone. This is a writer's duty within format 6, so the folder stays at 6. Builds of the reader from before leaf runs refuse a file that carries them; none of them was released.
+- A transport may answer a lookup as `partial` (`ResolvedHomeserver.partial`) when a resolver it asked failed or gave no answer. The crawler uses and keeps it for 10 min instead of 6 h, written with `resolvedAt` moved back, so the user is looked up again soon but not at every sync while a relay stays down. A resolver the transport skips to keep its own pace after a refusal is no failure, or one relay rate limiting would make every answer partial.
+- Fix: a fold names folded a delta whose leaf is of someone who is a member of the folding device's scope. It drops such a leaf, as the member's own runs hold what it did, and the delta was never named folded, so its writer kept sending it.
+- A load skips `hot` or a delta whose bytes are those it last applied whole, and packs as before by `writtenAt`: a device reading another writer's folder opens nothing at a check of an unchanged folder. The bytes still come through `IndexFiles.read`; a transport that keeps the homeserver's `ETag` saves the download as well, as a browser does for a private file a homeserver from 0.18 on sends with `Cache-Control: private, no-cache`.
+- Fix: a fold the storage refuses as full deletes, best effort and under its lock on `hot`, the packs it wrote for a layout `hot` does not name, so they no longer hold the room the user's own writes need until a later fold.
 
 ## 0.1.0
 
