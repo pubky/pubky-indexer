@@ -29,6 +29,7 @@ const metrics = [
   ['cold: ready', (r) => r.cold.readyMs],
   ['cold: first sync settled', (r) => r.cold.syncedMs],
   ['saved: folded save after sync', (r) => r.saved.foldMs],
+  ['saved: save after a later sync', (r) => r.saved.laterSaveMs],
   ['saved: decode every file, cold', (r) => r.saved.decode?.coldMs],
   ['saved: decode every file, warm', (r) => r.saved.decode?.warmMs],
   ['new device: ready', (r) => r.newDevice.readyMs],

@@ -373,6 +373,29 @@ async function benchSize(n) {
     }),
   );
 
+  // A later sync moves the head of every scope it read; the save after it writes what changed since the files.
+  const after = buildPost(seed, { content: 'after the fold' });
+  network.put(seed, after.path, after.body);
+  const nextSave = new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      stop();
+      resolve(null);
+    }, 180_000);
+    const stop = indexer.onLog((entry) => {
+      if (entry.kind !== 'saved.written') return;
+      clearTimeout(timer);
+      stop();
+      resolve(entry);
+    });
+  });
+  await indexer.refresh();
+  const l0 = performance.now();
+  // A pause saves at once, past the interval between saves.
+  indexer.pause();
+  const later = await nextSave;
+  const laterSaveMs = later ? performance.now() - l0 : null;
+  indexer.resume();
+
   const heapRetained = heapNow();
   let view = indexer.view();
   const followees = view.following(seed).filter((u) => view.membershipOf(u) === 'member');
@@ -463,6 +486,8 @@ async function benchSize(n) {
       firstSaveMs: round(firstSaveMs),
       folded: folded !== null,
       foldMs: round(foldMs),
+      laterSaveMs: round(laterSaveMs),
+      laterFolded: later?.folded ?? null,
       files: files.length,
       bytes: savedBytes,
       largest,
@@ -503,6 +528,7 @@ function markdown(results) {
     row('cold: ms per 1000 events', (r) => r.cold.msPer1000Events),
     row('saved: first save after sync, ms', (r) => r.saved.firstSaveMs),
     row('saved: folded save after sync, ms', (r) => r.saved.foldMs ?? 'not seen'),
+    row('saved: save after a later sync, ms', (r) => (r.saved.laterSaveMs === null ? 'not seen' : `${r.saved.laterSaveMs}${r.saved.laterFolded ? ' (folded)' : ''}`)),
     row('saved: files / total KB / largest KB', (r) => `${r.saved.files} / ${Math.round(r.saved.bytes / 1024)} / ${Math.round((r.saved.largest?.bytes ?? 0) / 1024)}`),
     row('saved: decode every file, cold / warm, ms', (r) => `${r.saved.decode.coldMs} / ${r.saved.decode.warmMs}`),
     row('new device from saved: ready / synced, ms', (r) => `${r.newDevice.readyMs} / ${r.newDevice.syncedMs}`),
