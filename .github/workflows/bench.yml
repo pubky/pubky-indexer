@@ -52,7 +52,7 @@ jobs:
           git worktree add -q ../base "$BASE"
           ln -s "$PWD/node_modules" ../base/node_modules
           # The same harness on both, so only the library differs.
-          cp scripts/bench.mjs ../base/scripts/bench.mjs
+          cp scripts/bench.mjs scripts/bench-decode.mjs ../base/scripts/
           for round in 1 2; do
             run ../base "base-$round"
             run . "head-$round"

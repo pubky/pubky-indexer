@@ -1,6 +1,7 @@
 // Times a cold index, the main reads and the saved index over a synthetic network on the fake transport.
 //   node --experimental-transform-types --expose-gc scripts/bench.mjs [members...]
 // Writes bench-out/bench-<members>.json and a Markdown table (to $GITHUB_STEP_SUMMARY when set).
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, createMediaHasher } from 'pubky-social-specs';
@@ -303,6 +304,20 @@ async function benchSize(n) {
   const files = [...network.indexFiles.files].map(([p, bytes]) => ({ path: p, bytes: bytes.length }));
   const savedBytes = files.reduce((sum, f) => sum + f.bytes, 0);
   const largest = files.reduce((a, f) => (f.bytes > (a?.bytes ?? -1) ? f : a), null);
+  // What a new device decodes first, in a process of its own.
+  const savedDir = path.join(OUT, `saved-${n}`);
+  fs.rmSync(savedDir, { recursive: true, force: true });
+  for (const [p, bytes] of network.indexFiles.files) {
+    const file = path.join(savedDir, p.replace(/^\/+/, ''));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  }
+  const decode = JSON.parse(
+    execFileSync(process.execPath, ['--experimental-transform-types', new URL('./bench-decode.mjs', import.meta.url).pathname, savedDir], {
+      encoding: 'utf8',
+      env: { ...process.env, NODE_OPTIONS: '' },
+    }),
+  );
 
   const heapRetained = heapNow();
   const view = indexer.view();
@@ -393,6 +408,7 @@ async function benchSize(n) {
       files: files.length,
       bytes: savedBytes,
       largest,
+      decode,
     },
     newDevice: { readyMs: round(warmReadyMs), syncedMs: round(warmSyncedMs), loaded },
     homePageKeys: homeKeys.length,
@@ -430,6 +446,7 @@ function markdown(results) {
     row('saved: first save after sync, ms', (r) => r.saved.firstSaveMs),
     row('saved: folded save after sync, ms', (r) => r.saved.foldMs ?? 'not seen'),
     row('saved: files / total KB / largest KB', (r) => `${r.saved.files} / ${Math.round(r.saved.bytes / 1024)} / ${Math.round((r.saved.largest?.bytes ?? 0) / 1024)}`),
+    row('saved: decode every file, cold / warm, ms', (r) => `${r.saved.decode.coldMs} / ${r.saved.decode.warmMs}`),
     row('new device from saved: ready / synced, ms', (r) => `${r.newDevice.readyMs} / ${r.newDevice.syncedMs}`),
     ...Object.keys(results[0].queries).map((q) =>
       row(`${q}, p50 / p95 ms (items)`, (r) => `${r.queries[q].p50} / ${r.queries[q].p95} (${r.queries[q].items})`),
