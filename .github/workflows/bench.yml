@@ -12,6 +12,9 @@ on:
         description: 'Also write V8 CPU profiles of the run to the artifact'
         type: boolean
         default: false
+      base:
+        description: 'A ref to bench in the same job, alternating with this one, for a before and after'
+        default: ''
 
 jobs:
   bench:
@@ -19,14 +22,42 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run bench -- ${{ inputs.sizes || '200 2000' }}
+      # Runners differ about 2x from one to the next, so a before and after is only fair inside one job: a push
+      # benches the commit before it too, the base and the head taking turns twice.
+      - name: Bench
         env:
-          NODE_OPTIONS: ${{ inputs.cpu_profile && '--cpu-prof --cpu-prof-dir=bench-out/prof' || '' }}
+          SIZES: ${{ inputs.sizes || '200 2000' }}
+          BASE: ${{ inputs.base || (github.event_name == 'push' && github.event.before) || '' }}
+          PROFILE: ${{ inputs.cpu_profile && 'true' || '' }}
+        run: |
+          set -euo pipefail
+          out="$PWD/bench-out"
+          run() { # dir label
+            local prof=""
+            [ -n "$PROFILE" ] && prof="--cpu-prof --cpu-prof-dir=$out/$2/prof"
+            (cd "$1" && GITHUB_STEP_SUMMARY= BENCH_OUT="$out/$2" NODE_OPTIONS="$prof" npm run --silent bench -- $SIZES > /dev/null)
+          }
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null || ! git cat-file -e "$BASE:scripts/bench.mjs" 2>/dev/null; then
+            run . head
+            cat "$out/head/bench.md" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git worktree add -q ../base "$BASE"
+          ln -s "$PWD/node_modules" ../base/node_modules
+          # The same harness on both, so only the library differs.
+          cp scripts/bench.mjs ../base/scripts/bench.mjs
+          for round in 1 2; do
+            run ../base "base-$round"
+            run . "head-$round"
+          done
+          node scripts/bench-compare.mjs "$BASE" "$out" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
