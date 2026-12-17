@@ -85,7 +85,8 @@
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "lint:package": "publint && attw --pack . --profile esm-only",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "bench": "node --experimental-transform-types --expose-gc scripts/bench.mjs"
   },
   "peerDependencies": {
     "dexie": "^4",

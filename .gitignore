@@ -4,3 +4,4 @@ dist
 *.tgz
 .vitest-attachments
 __screenshots__
+bench-out
