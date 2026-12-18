@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- A saved file's runs apply only on the homeserver this device resolves for their author, a leaf's too, and a load asks no homeserver that no applied run is on, not even for its mark. Before, a load took the homeservers a file names for its members as lookups of its own, so whoever wrote the file, any holder of the user's key, chose where the fill fetched a pointer's content and which runs the view served. A load now looks up the authors of the runs it applies unless a lookup of its own is fresh, so a new device's first screen waits for the lookups of the authors in `hot`. The format does not change: a writer still records its own lookups, which no reader takes. `Crawler.resolveHomeservers` resolves users as a scope sync does.
+
 ## 0.2.0
 
 - Breaking: every saved index file is sealed, and the format moves to version 8 (folder `8/`). The runtime option `savedIndex` takes the sealer, `null` for no saved index, in place of a boolean and the optional `sealer`; `SavedIndexParams.sealer` is required. Before, a host chose whether to seal, and a reader could not tell from the folder what its files were. Version 7 is skipped: unreleased builds used it for plain files.
