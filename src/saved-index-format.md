@@ -95,8 +95,10 @@ open. The library's sealer is `createIndexSealer(keyOf)`, where the host's `keyO
 
 **Members.** `user` and `homeserver` are key indexes; no user appears twice. `signedAt` is when the user's PKARR packet
 naming that homeserver was signed, `resolvedAt` when the writer looked it up, both in ms. A lookup some resolver did
-not answer is written with `resolvedAt` moved back, so it ages out minutes after the lookup and a reader looks the user
-up again then.
+not answer is written with `resolvedAt` moved back, so it ages out minutes after the lookup. A reader does not take
+these as its own: it looks each author up itself and applies a run, a leaf's too, only when the run's homeserver is
+the one it resolves for the run's author. It asks a homeserver nothing, a mark check included, unless a run it applies
+is on it. A writer can name any homeserver, and the content of a pointer is fetched from where its run is.
 
 **Homeservers.** No homeserver appears twice. `epoch` names the log the runs were read from: `""` for a homeserver
 never read, else `c<ms>.<id>` for the first read or `r<ms>.<id>` after the log went back (a restore), `<ms>` up to 16

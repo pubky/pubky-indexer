@@ -335,6 +335,11 @@ export interface Crawler {
    * empty. Rejects when the homeserver cannot be read.
    */
   verifyMark(homeserver: string, mark: HighWater, signal?: AbortSignal): Promise<MarkVerdict>;
+  /**
+   * Each user's homeserver as a scope sync finds it: the stored resolution while fresh, else a lookup, which the store
+   * keeps. `null` for a user with none stored whose lookup missed or failed.
+   */
+  resolveHomeservers(users: readonly string[], signal?: AbortSignal): Promise<ReadonlyMap<string, string | null>>;
   stats(): CrawlerStats;
   progress(): CrawlProgress;
   /** Every homeserver asked or reached this session, by users served (`crawler.facts.ts`). */

@@ -1338,6 +1338,7 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
   return {
     indexFilesOf,
     verifyMark,
+    resolveHomeservers: (users, signal) => resolveAll(contextOf(signal, 'background'), users),
     visit,
     evictUnserved: (seed) => serve(seed, (stored) => stored, []),
     syncScope,

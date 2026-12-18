@@ -182,6 +182,7 @@ function device(w: World, writer: string, options: DeviceOptions = {}) {
       limits: options.limits,
       schedule: options.schedule,
       verifyMark: options.verifyMark ?? crawler.verifyMark,
+      resolveHomeservers: crawler.resolveHomeservers,
       onChange: options.onChange ?? (() => undefined),
     });
   let saved = make();
@@ -1318,38 +1319,52 @@ describe('saved index folder', () => {
     expect(await served(c.store, 'dave', 'hs1', ACTIVITY)).toEqual(w.network.liveOf('dave', [POSTS]));
   });
 
-  it('takes another device’s member resolution only when its packet was signed later than the stored one', async () => {
+  it('looks each author up itself: a homeserver only a file names for a member is never asked', async () => {
     const w = world();
     w.network.addHomeserver('hs2');
-    const a = device(w, 'wa');
-    const b = device(w, 'wb');
+    const a = device(w, 'wa', { content: false });
     await a.sync();
-    await a.flush();
-    // carol moves; only device b sees the packet that says so.
-    w.clock.now += 7 * HOUR_MS;
-    w.network.addUser('carol', 'hs2');
+    expect(await a.flush()).toBe('folded');
+    // A writer names hs2 for carol, in a packet signed later than any, and puts her runs and a mark there.
+    const hot = await decoded(w.files, hotPath(FOLDER));
+    const [row] = hot.homeservers;
+    await w.files.write(
+      hotPath(FOLDER),
+      await encodeIndexFile({
+        ...hot,
+        members: hot.members.map((member) =>
+          member.user === 'carol'
+            ? { ...member, homeserver: { homeserver: 'hs2', signedAt: 2 ** 52, resolvedAt: w.clock.now } }
+            : member,
+        ),
+        homeservers: [...hot.homeservers, { ...row, homeserver: 'hs2' }],
+        runs: hot.runs.map((run) => (run.author === 'carol' ? { ...run, homeserver: 'hs2' } : run)),
+      }),
+    );
+    const asked = new Set<string>();
+    const transport: IndexerTransport = {
+      resolveHomeserver: (user) => w.network.resolveHomeserver(user),
+      readEvents: (request) => {
+        asked.add(request.homeserver);
+        return w.network.readEvents(request);
+      },
+      getPublic: (request) => {
+        asked.add(request.homeserver);
+        return w.network.getPublic(request);
+      },
+      indexFiles: w.files,
+    };
+
+    const b = device(w, 'wb', { transport });
+    expect(await b.load()).toMatchObject({ refused: 0, pending: 0 });
+    expect((await b.store.readUserHomeserver('carol'))?.homeserver).toBe('hs1');
+    expect((await b.store.listScopes()).filter(({ homeserver }) => homeserver === 'hs2')).toEqual([]);
+    expect(await served(b.store, 'bob', 'hs1', ACTIVITY)).toEqual(await served(a.store, 'bob', 'hs1', ACTIVITY));
+    await b.crawler.hydrate();
     await b.sync();
-    await b.flush();
-    const b2 = await b.store.readUserHomeserver('carol');
-    expect(b2?.homeserver).toBe('hs2');
 
-    await a.load();
-    expect(await a.store.readUserHomeserver('carol')).toEqual(b2);
-
-    // A third device that holds the old packet only: its row, signed earlier, moves no one back.
-    const c = device(w, 'wc');
-    await c.store.commit({
-      userHomeservers: [{ user: 'carol', value: { homeserver: 'hs1', signedAt: 1, resolvedAt: w.clock.now } }],
-    });
-    await c.sync();
-    await c.flush(false);
-    expect((await decoded(w.files, `${FOLDER}d/wc`)).members.find(({ user }) => user === 'carol')?.homeserver).toEqual({
-      homeserver: 'hs1',
-      signedAt: 1,
-      resolvedAt: w.clock.now,
-    });
-    await b.load();
-    expect(await b.store.readUserHomeserver('carol')).toEqual(b2);
+    expect(asked.has('hs2')).toBe(false);
+    expect(await served(b.store, 'carol', 'hs1', ACTIVITY)).toEqual(await served(a.store, 'carol', 'hs1', ACTIVITY));
   });
 
   it('writes no file its own parser cannot read: the save fails and the folder stays as it was', async () => {
@@ -1369,40 +1384,6 @@ describe('saved index folder', () => {
 
     await expect(a.flush()).rejects.toMatchObject({ code: 'malformed' });
     expect([...w.files.files.keys()]).toEqual([]);
-  });
-
-  it('takes when another device asked the resolvers as no later than now, so a clock running ahead holds no lookup back', async () => {
-    const w = world();
-    w.network.addHomeserver('hs2');
-    const a = device(w, 'wa');
-    await a.sync();
-    const own = await a.store.readUserHomeserver('carol');
-    // A device whose clock runs a year ahead resolved carol too, and saved.
-    const ahead = device(w, 'wb');
-    await ahead.sync();
-    await ahead.store.commit({
-      userHomeservers: [
-        { user: 'carol', value: { ...(own ?? { homeserver: '', signedAt: 0 }), resolvedAt: NOW + 365 * DAY_MS } },
-      ],
-    });
-    await ahead.flush(false);
-    expect(
-      (await decoded(w.files, `${FOLDER}d/wb`)).members.find(({ user }) => user === 'carol')?.homeserver,
-    ).toMatchObject({
-      resolvedAt: NOW + 365 * DAY_MS,
-    });
-
-    await a.load();
-    expect(await a.store.readUserHomeserver('carol')).toEqual(own);
-    const fresh = device(w, 'wc');
-    await fresh.load();
-    expect(await fresh.store.readUserHomeserver('carol')).toEqual({ ...own, resolvedAt: NOW });
-
-    // carol moves: once the lookup is due, this device follows her.
-    w.clock.now += 7 * HOUR_MS;
-    w.network.addUser('carol', 'hs2');
-    await a.sync();
-    expect((await a.store.readUserHomeserver('carol'))?.homeserver).toBe('hs2');
   });
 
   it('round trips each homeserver’s mark and records still waiting for their file, a new device naming the log', async () => {
@@ -2500,7 +2481,8 @@ describe('saved index in the runtime', () => {
     b.gate.open();
     await b.synced();
     expect(await everything(b.store)).toEqual(await everything(a.store));
-    expect(b.counts.lookups).toBe(0);
+    // Each author of the file's runs looked up once, by the load: a file names no homeserver this device trusts.
+    expect(b.counts.lookups).toBe(USERS.length);
     expect(b.counts.bodies).toBe(0);
     for (const read of b.counts.reads.filter((read) => !read.reverse && !isMarkCheck(read))) {
       const group = read.paths.includes(FOLLOWS) ? GRAPH : ACTIVITY;
