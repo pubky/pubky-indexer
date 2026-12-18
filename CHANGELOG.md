@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- A saved file's runs apply without any lookup again, so a new device's first screen from a saved copy needs no network, as in 0.2.0. What keeps a file from steering this device is now where requests go: the fill, a backfill and a mark check send a request for a user only to the homeserver this device's own lookup names (looked up when none is fresh), so a run on another homeserver is shown as written and never fetched from. A mark on a homeserver the device does not resolve its author to is `unanswered`. A user not looked up yet is served from where a saved file put their records, and once this device holds them on their own homeserver those replace the file's, which the next eviction drops. The homeservers a file names for its members are still never taken as this device's lookups.
+- Breaking: `Crawler.resolveHomeservers`, added in 0.2.1, is removed; nothing outside the crawler needs it.
+
 ## 0.2.1
 
 - A saved file's runs apply only on the homeserver this device resolves for their author, a leaf's too, and a load asks no homeserver that no applied run is on, not even for its mark. Before, a load took the homeservers a file names for its members as lookups of its own, so whoever wrote the file, any holder of the user's key, chose where the fill fetched a pointer's content and which runs the view served. A load now looks up the authors of the runs it applies unless a lookup of its own is fresh, so a new device's first screen waits for the lookups of the authors in `hot`. The format does not change: a writer still records its own lookups, which no reader takes. `Crawler.resolveHomeservers` resolves users as a scope sync does.
