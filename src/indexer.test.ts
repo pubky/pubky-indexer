@@ -6,8 +6,8 @@ import { CURSOR_ZERO } from './cursor.ts';
 import { FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
 import { createIndexerRuntime } from './indexer.ts';
 import { createMemoryStore } from './memoryStore.ts';
-import { createTabs, fakeTime, settle, tracked, type TrackedRead } from './runtime.fixtures.ts';
-import type { Coordination, RuntimeOptions } from './runtime.types.ts';
+import { createTabs, fakeTime, settle, tracked, type TrackedRead, UNSEALED } from './runtime.fixtures.ts';
+import type { Coordination, IndexSealer, RuntimeOptions } from './runtime.types.ts';
 import { scopeId } from './store.helpers.ts';
 import type { ScopeKey } from './store.types.ts';
 import type { GetPublicRequest, IndexerTransport, ReadEventsRequest } from './transport.types.ts';
@@ -418,7 +418,7 @@ describe('createIndexerRuntime requests that never settle', () => {
     return { transport, hung };
   }
 
-  const runtimeWith = (w: World, transport: IndexerTransport, savedIndex = false) =>
+  const runtimeWith = (w: World, transport: IndexerTransport, savedIndex: IndexSealer | null = null) =>
     createIndexerRuntime({
       transport,
       store: w.store,
@@ -471,7 +471,7 @@ describe('createIndexerRuntime requests that never settle', () => {
   it('gives up on an index file call past its deadline, leaving that file for a later load, and crawls anyway', async () => {
     const w = world();
     const { transport } = deafTo(w, 'nobody');
-    const runtime = runtimeWith(w, transport, true);
+    const runtime = runtimeWith(w, transport, UNSEALED);
     const pending: number[] = [];
     runtime.onStatus((status) => {
       if (status.savedIndex?.pendingFiles) pending.push(status.savedIndex.pendingFiles);
