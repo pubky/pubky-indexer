@@ -318,7 +318,18 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
     facts,
   });
   const { reader, tryHomeserver, attachBodies, send } = requests;
-  const fill = createFill<D>({ store, domain, now, options, windowStart, requests, markFailed, commit, facts });
+  const fill = createFill<D>({
+    store,
+    domain,
+    now,
+    options,
+    windowStart,
+    resolve: (ctx, users) => resolveAll(ctx, users),
+    requests,
+    markFailed,
+    commit,
+    facts,
+  });
   const { syncWindow, settleWindow, syncNewest, readSlice } = createWindowReads<D>({
     store,
     domain,
@@ -369,11 +380,17 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
     );
   }
 
-  /** The verdict on a saved file's mark; `unanswered` at once while the homeserver backs off, as it would answer. */
+  /**
+   * The verdict on a saved file's mark; `unanswered` at once while the homeserver backs off, as it would answer, and
+   * when this device does not resolve the mark's author to that homeserver: a file may name any, and only a lookup of
+   * this device's own picks where it sends a request.
+   */
   async function verifyMark(homeserver: string, mark: HighWater, signal?: AbortSignal): Promise<MarkVerdict> {
     const { failure } = await store.readHomeserverState(homeserver);
     if (failure !== null && failure.retryAt > now()) return 'unanswered';
-    return verify(contextOf(signal, 'background'), homeserver, mark);
+    const ctx = contextOf(signal, 'background');
+    if ((await resolveAll(ctx, [mark.author])).get(mark.author) !== homeserver) return 'unanswered';
+    return verify(ctx, homeserver, mark);
   }
 
   /**
@@ -612,7 +629,7 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
       }),
     );
 
-  /** Per user resolved, the homeserver their records are read from. */
+  /** Per user resolved or with a scope stored, the homeserver their records are read from. */
   async function heldOnOfUsers(users: Iterable<string>): Promise<Map<string, string>> {
     return new Map([...(await readHeld(store, users))].map(([user, { heldOn }]) => [user, heldOn]));
   }
@@ -1256,7 +1273,7 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
     const group = windowGroups.find(({ id }) => id === groupId);
     if (group === undefined) throw new InvalidIndexInputError(`no windowed group ${groupId}`);
     const ctx = contextOf(signal, priority);
-    const homeserver = (await store.readUserHomeserver(author))?.homeserver ?? null;
+    const homeserver = (await resolveAll(ctx, [author])).get(author) ?? null;
     if (homeserver === null) return { tail: null, pages: 0, events: 0, files: 0 };
     const scope = { author, homeserver, group: group.id };
     // Like every read, under the epoch the restore check confirms, so a page read before a restore is never kept. A
@@ -1338,7 +1355,6 @@ export function createCrawler<D>(params: CrawlerParams<D>): Crawler {
   return {
     indexFilesOf,
     verifyMark,
-    resolveHomeservers: (users, signal) => resolveAll(contextOf(signal, 'background'), users),
     visit,
     evictUnserved: (seed) => serve(seed, (stored) => stored, []),
     syncScope,

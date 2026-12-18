@@ -72,11 +72,6 @@ interface ApplierParams<D> {
   windowDays: number;
   verifyMark: (homeserver: string, mark: HighWater) => Promise<MarkVerdict>;
   /**
-   * Each author's homeserver as this device resolves it (`Crawler.resolveHomeservers`). A file's runs apply only there:
-   * its writer may name any homeserver, and the fill and the view read from the one the store holds runs on.
-   */
-  resolveHomeservers: (users: readonly string[]) => Promise<ReadonlyMap<string, string | null>>;
-  /**
    * Each change a commit of files made, as it lands, whoever applied them: a load, a pack, a fold's take-in; with
    * whether it stored records without the files they need.
    */
@@ -96,7 +91,6 @@ export function createApplier<D>({
   now,
   windowDays,
   verifyMark,
-  resolveHomeservers,
   announce,
   membersFromHot,
 }: ApplierParams<D>) {
@@ -259,23 +253,6 @@ export function createApplier<D>({
   }
 
   /**
-   * The files with only the runs on the homeserver this device resolves for their author, and the marks of the
-   * homeservers those are on: a homeserver only a file names is never asked, and none of its runs goes in.
-   */
-  async function locate(models: readonly IndexFileModel<D>[]): Promise<IndexFileModel<D>[]> {
-    const authors = new Set(models.flatMap(({ runs }) => runs.map(({ author }) => author)));
-    const resolved = await resolveHomeservers([...authors]);
-    const runsOf = (model: IndexFileModel<D>) =>
-      model.runs.filter(({ author, homeserver }) => resolved.get(author) === homeserver);
-    const named = new Set(models.flatMap((model) => runsOf(model).map(({ homeserver }) => homeserver)));
-    return models.map((model) => ({
-      ...model,
-      runs: runsOf(model),
-      homeservers: model.homeservers.filter(({ homeserver }) => named.has(homeserver)),
-    }));
-  }
-
-  /**
    * Merges files into the store in one commit, and plans again when the commit is stale, a restore, a first read, a
    * change of the members or the loss of a range a run joins having committed since the plan. Files that contradict
    * each other or the store are tried one by one, each refused on its own. With `base`, each scope the commit changed
@@ -296,11 +273,15 @@ export function createApplier<D>({
       leaves: [],
     };
     if (models.length === 0) return none;
-    const located = await locate(models);
-    const homeservers = new Set(located.flatMap(({ runs }) => runs.map(({ homeserver }) => homeserver)));
+    const homeservers = new Set(
+      models.flatMap(({ homeservers: rows, runs }) => [
+        ...rows.map(({ homeserver }) => homeserver),
+        ...runs.map(({ homeserver }) => homeserver),
+      ]),
+    );
     for (let tries = 0; tries < PLANS; tries += 1) {
-      const planned = await plansOf(located, homeservers, checks);
-      const { batch, kept, leaves, skipped, change } = await batchOf(located, planned);
+      const planned = await plansOf(models, homeservers, checks);
+      const { batch, kept, leaves, skipped, change } = await batchOf(models, planned);
       let committed;
       try {
         committed = await store.commit(batch);

@@ -4,7 +4,6 @@ import type { Facts } from './crawler.facts.ts';
 import type { Requests } from './crawler.request.ts';
 import type { Count, CrawlerOptions, HydrateResult, StoreChange } from './crawler.types.ts';
 import type { Domain } from './domain.types.ts';
-import { readHeld } from './held.ts';
 import { isHistory } from './history.ts';
 import { HomeserverUnreachableError } from './indexer.errors.ts';
 import type { Run } from './indexer.types.ts';
@@ -38,6 +37,8 @@ interface FillDeps<D> {
   options: CrawlerOptions;
   /** Where the window starts now (ms): a record its path dates earlier is history. */
   windowStart: () => number;
+  /** Each user's homeserver as this device's own lookups find it (`resolveAll`), `null` for one unresolved. */
+  resolve: (ctx: OperationContext, users: readonly string[]) => Promise<ReadonlyMap<string, string | null>>;
   requests: Requests<D>;
   markFailed: (ctx: OperationContext, homeserver: string) => void;
   /** False when the batch was stale and changed nothing. */
@@ -173,10 +174,11 @@ export function createFill<D>(deps: FillDeps<D>): Fill<D> {
 
   /**
    * What the store lists to fetch that the domain needs a file for and reads (`readsFile`), of the scopes on the
-   * homeserver each author's records are read from (`heldOnOf`), history included: the scopes answers serve. Another
-   * is read by nothing until an eviction drops it, and its files would fail for good. A page of the store at a time.
+   * homeserver this device resolves each author to, history included: a saved file may hold runs on any other, and a
+   * file is only ever asked of the author's own. Another scope is read by nothing until an eviction drops it, and its
+   * files would fail for good. A page of the store at a time.
    */
-  async function* listed(scopes?: readonly ScopeKey[]): AsyncGenerator<UnfilledRecord<D>[]> {
+  async function* listed(ctx: OperationContext, scopes?: readonly ScopeKey[]): AsyncGenerator<UnfilledRecord<D>[]> {
     const authors = new Set<string>();
     const absentListed = new Set<string>();
     let after: UnfilledAfter | null = null;
@@ -184,11 +186,8 @@ export function createFill<D>(deps: FillDeps<D>): Fill<D> {
       const page = await store.readUnfilled(scopes, { after, limit: PAGE_FILES });
       after = page.next;
       const needed = page.items.filter(({ record }) => domain.needsBody(record.path) !== null);
-      const held = await readHeld(
-        store,
-        needed.map(({ scope }) => scope.author),
-      );
-      const served = needed.filter(({ scope }) => held.get(scope.author)?.heldOn === scope.homeserver);
+      const resolved = await deps.resolve(ctx, [...new Set(needed.map(({ scope }) => scope.author))]);
+      const served = needed.filter(({ scope }) => resolved.get(scope.author) === scope.homeserver);
       const readsBy = await readsOfAll(served.map(({ scope }) => scope));
       const kept = served.filter(({ scope, record }) => readsBy.get(readsKey(scope))?.(record.path) ?? true);
       for (const item of kept) {
@@ -299,7 +298,7 @@ export function createFill<D>(deps: FillDeps<D>): Fill<D> {
           const remaining = { remaining: 0, homeservers: new Set<string>() };
           const found = new Map<string, Newest<UnfilledRecord<D>>>();
           let more = false;
-          for await (const page of listed(scopes)) {
+          for await (const page of listed(ctx, scopes)) {
             for (const item of page) {
               // History is a backfill's to fetch.
               if (historyOf(item)) continue;
@@ -586,7 +585,7 @@ export function createFill<D>(deps: FillDeps<D>): Fill<D> {
     const timeOf = ({ record }: UnfilledRecord<D>) => domain.timeOfPath(record.path) ?? BigInt(0);
     const from = fromMs === null ? null : BigInt(Math.floor(fromMs)) * BigInt(1000);
     const due = newest<UnfilledRecord<D>>(limit, timeOf);
-    for await (const page of listed([scope])) {
+    for await (const page of listed(ctx, [scope])) {
       for (const item of page) {
         const wanted =
           scopeId(item.scope) === id &&

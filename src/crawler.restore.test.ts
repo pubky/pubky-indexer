@@ -388,7 +388,6 @@ describe('operations racing over one homeserver', () => {
       expiryMs: DAY_MS,
       sealer: UNSEALED,
       verifyMark: crawler.verifyMark,
-      resolveHomeservers: crawler.resolveHomeservers,
       onChange: () => undefined,
     }).load();
     release();
@@ -457,7 +456,6 @@ describe('operations racing over one homeserver', () => {
       expiryMs: DAY_MS,
       sealer: UNSEALED,
       verifyMark: crawler.verifyMark,
-      resolveHomeservers: crawler.resolveHomeservers,
       onChange: () => undefined,
     }).load();
     await crawler.syncScope('alice');

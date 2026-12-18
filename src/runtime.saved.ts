@@ -137,7 +137,6 @@ export function createSavedIndexDriver<D>(params: SavedIndexDriverParams<D>) {
             expiryMs: WRITER_EXPIRY_MS,
             sealer,
             verifyMark: (homeserver, mark) => crawler.verifyMark(homeserver, mark, signal),
-            resolveHomeservers: (users) => crawler.resolveHomeservers(users, signal),
             onChange: params.announce,
             membersFromHot: params.membersFromHot,
             onLeaves: params.onLeaves,

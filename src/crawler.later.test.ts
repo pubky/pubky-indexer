@@ -161,9 +161,8 @@ describe('crawler files fetched after the commit', () => {
   it('saves pending tags without data, and a device that loads them fetches only the tags', async () => {
     const { network, paths, state, store, crawler, crawlerOf } = world();
     await crawler.syncScope('alice');
-    const savedOf = (writer: string, into: IndexStore<Post>) => {
-      const reader = crawlerOf(into);
-      return createSavedIndex({
+    const savedOf = (writer: string, into: IndexStore<Post>) =>
+      createSavedIndex({
         files: network.indexFiles,
         store: into,
         domain: taggedDomain,
@@ -175,11 +174,9 @@ describe('crawler files fetched after the commit', () => {
         budget: Infinity,
         expiryMs: DAY_MS,
         sealer: UNSEALED,
-        verifyMark: reader.verifyMark,
-        resolveHomeservers: reader.resolveHomeservers,
+        verifyMark: crawlerOf(into).verifyMark,
         onChange: () => undefined,
       });
-    };
     expect(await savedOf('w1', store).flush(true)).toBe('folded');
 
     const other = createMemoryStore<Post>({ filePaths });

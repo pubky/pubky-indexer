@@ -1222,7 +1222,7 @@ describe('createSocialIndexer', () => {
     expect(changes.map(({ tagged }) => tagged)).toEqual([{ users: [], posts: [`${CLEO}:${fixture.posts.quote.id}`] }]);
   });
 
-  it('serves the following feed from another device’s file once looked up, before any stream or body answers', async () => {
+  it('serves the following feed from another device’s file before any lookup, stream or body answers', async () => {
     const { fixture, network, time, indexerOf } = socialWorld({}, { savedIndex: UNSEALED });
     const { image, quote, repost } = fixture.posts;
     const first = indexerOf();
@@ -1232,9 +1232,9 @@ describe('createSocialIndexer', () => {
     const [file] = await savedFiles(network);
     first.stop();
 
-    // Nothing from a homeserver ever answers. The resolvers do: a file names no homeserver the device trusts.
+    // Nothing from a homeserver or a resolver ever answers.
     const offline: IndexerTransport = {
-      resolveHomeserver: (user) => network.resolveHomeserver(user),
+      resolveHomeserver: () => new Promise<never>(() => undefined),
       readEvents: () => new Promise(() => undefined),
       getPublic: () => new Promise(() => undefined),
       indexFiles: network.indexFiles,

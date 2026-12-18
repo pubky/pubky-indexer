@@ -13,6 +13,7 @@ import {
   postPath,
   POSTS,
   served,
+  servedData,
   taggedDomain,
   TAGS,
   testDomain,
@@ -22,6 +23,7 @@ import { CURSOR_ZERO } from './cursor.ts';
 import type { Domain } from './domain.types.ts';
 import { contactEpoch, restoreEpoch } from './epoch.ts';
 import { FakeIndexFiles, FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
+import { readHeld } from './held.ts';
 import { createIndexerRuntime } from './indexer.ts';
 import {
   HomeserverUnreachableError,
@@ -182,7 +184,6 @@ function device(w: World, writer: string, options: DeviceOptions = {}) {
       limits: options.limits,
       schedule: options.schedule,
       verifyMark: options.verifyMark ?? crawler.verifyMark,
-      resolveHomeservers: crawler.resolveHomeservers,
       onChange: options.onChange ?? (() => undefined),
     });
   let saved = make();
@@ -1319,13 +1320,8 @@ describe('saved index folder', () => {
     expect(await served(c.store, 'dave', 'hs1', ACTIVITY)).toEqual(w.network.liveOf('dave', [POSTS]));
   });
 
-  it('looks each author up itself: a homeserver only a file names for a member is never asked', async () => {
-    const w = world();
-    w.network.addHomeserver('hs2');
-    const a = device(w, 'wa', { content: false });
-    await a.sync();
-    expect(await a.flush()).toBe('folded');
-    // A writer names hs2 for carol, in a packet signed later than any, and puts her runs and a mark there.
+  /** Rewrites `hot` as a writer that names hs2 for carol, in a packet signed later than any, with her runs and a mark there. */
+  async function plantCarolOnHs2(w: World) {
     const hot = await decoded(w.files, hotPath(FOLDER));
     const [row] = hot.homeservers;
     await w.files.write(
@@ -1341,6 +1337,10 @@ describe('saved index folder', () => {
         runs: hot.runs.map((run) => (run.author === 'carol' ? { ...run, homeserver: 'hs2' } : run)),
       }),
     );
+  }
+
+  /** The network with every homeserver a request was sent to recorded. */
+  function askedOf(w: World) {
     const asked = new Set<string>();
     const transport: IndexerTransport = {
       resolveHomeserver: (user) => w.network.resolveHomeserver(user),
@@ -1354,17 +1354,49 @@ describe('saved index folder', () => {
       },
       indexFiles: w.files,
     };
+    return { asked, transport };
+  }
+
+  it('looks each author up itself: a homeserver only a file names for a member is never asked', async () => {
+    const w = world();
+    w.network.addHomeserver('hs2');
+    const a = device(w, 'wa', { content: false });
+    await a.sync();
+    expect(await a.flush()).toBe('folded');
+    await plantCarolOnHs2(w);
+    const { asked, transport } = askedOf(w);
 
     const b = device(w, 'wb', { transport });
     expect(await b.load()).toMatchObject({ refused: 0, pending: 0 });
-    expect((await b.store.readUserHomeserver('carol'))?.homeserver).toBe('hs1');
-    expect((await b.store.listScopes()).filter(({ homeserver }) => homeserver === 'hs2')).toEqual([]);
-    expect(await served(b.store, 'bob', 'hs1', ACTIVITY)).toEqual(await served(a.store, 'bob', 'hs1', ACTIVITY));
+    // The file's row is its writer's lookup, never this device's.
+    expect(await b.store.readUserHomeserver('carol')).toBeNull();
     await b.crawler.hydrate();
     await b.sync();
 
     expect(asked.has('hs2')).toBe(false);
+    expect((await b.store.readUserHomeserver('carol'))?.homeserver).toBe('hs1');
     expect(await served(b.store, 'carol', 'hs1', ACTIVITY)).toEqual(await served(a.store, 'carol', 'hs1', ACTIVITY));
+  });
+
+  it('shows what a file holds of a member where it puts it until this device holds them on their own homeserver', async () => {
+    const w = world();
+    w.network.addHomeserver('hs2');
+    const a = device(w, 'wa');
+    await a.sync();
+    expect(await a.flush()).toBe('folded');
+    await plantCarolOnHs2(w);
+    const { asked, transport } = askedOf(w);
+
+    const b = device(w, 'wb', { transport });
+    await b.load();
+    expect(await servedData(b.store, 'carol', 'hs2', ACTIVITY)).toEqual(
+      await servedData(a.store, 'carol', 'hs1', ACTIVITY),
+    );
+    expect((await readHeld(b.store, ['carol'])).get('carol')).toEqual({ homeserver: null, heldOn: 'hs2' });
+
+    await b.sync();
+    expect((await readHeld(b.store, ['carol'])).get('carol')).toEqual({ homeserver: 'hs1', heldOn: 'hs1' });
+    expect(asked.has('hs2')).toBe(false);
   });
 
   it('writes no file its own parser cannot read: the save fails and the folder stays as it was', async () => {
@@ -2481,7 +2513,7 @@ describe('saved index in the runtime', () => {
     b.gate.open();
     await b.synced();
     expect(await everything(b.store)).toEqual(await everything(a.store));
-    // Each author of the file's runs looked up once, by the load: a file names no homeserver this device trusts.
+    // Each member looked up once, by the sync: a file's rows are its writer's lookups, never this device's.
     expect(b.counts.lookups).toBe(USERS.length);
     expect(b.counts.bodies).toBe(0);
     for (const read of b.counts.reads.filter((read) => !read.reverse && !isMarkCheck(read))) {
@@ -4076,18 +4108,14 @@ describe('saved index leaves of another writer', () => {
   const leavesIn = (model: IndexFileModel<Post>) =>
     model.runs.filter(({ group }) => group !== GRAPH && group !== ACTIVITY);
 
-  it('carries a leaf run through a fold of the whole index unchanged, its author no member, unless found elsewhere', async () => {
+  it('carries a leaf run through a fold of the whole index unchanged, its author no member', async () => {
     const w = world();
-    w.network.addHomeserver('hs2');
-    w.network.addUser('dave', 'hs1').addUser('erin', 'hs2');
     const peer = device(w, 'other');
     await peer.sync();
     expect(await peer.flush()).toBe('folded');
     const hot = await decoded(w.files, hotPath(FOLDER));
     const leaf = leafOf(hot, 'dave', `${ACTIVITY}:0034`);
-    // On hs1, where this device does not find erin: nothing shows it was read from her homeserver.
-    const elsewhere = leafOf(hot, 'erin', `${ACTIVITY}:0035`);
-    await w.files.write(hotPath(FOLDER), await encodeIndexFile({ ...hot, runs: [...hot.runs, leaf, elsewhere] }));
+    await w.files.write(hotPath(FOLDER), await encodeIndexFile({ ...hot, runs: [...hot.runs, leaf] }));
 
     const b = device(w, 'wb', { limits: { deltaFoldBytes: 0 } });
     await b.sync();
@@ -4102,7 +4130,6 @@ describe('saved index leaves of another writer', () => {
 
   it('moves the leaves of `hot` and of a delta into their authors’ packs, and names the delta folded', async () => {
     const w = world({ alice: 2, bob: 3, carol: 4 }, 8);
-    w.network.addUser('dave', 'hs1').addUser('erin', 'hs1');
     const a = device(w, 'wa', { limits: PACKED });
     await a.sync();
     expect(await a.flush()).toBe('folded');

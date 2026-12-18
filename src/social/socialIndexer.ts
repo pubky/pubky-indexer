@@ -444,8 +444,8 @@ export function createSocialIndexer(params: SocialIndexerParams): SocialIndexer 
    * Reads what a build serves of these users, all of it in a few reads whatever their number: their homeservers, the
    * stamps of their scopes with their homeservers' states, then the scopes whose stamp moved by a write it did not hear
    * of; one it heard of brought its entries. Activity only for `full`.
-   * A user with nothing stored on the homeserver their packet names is read where their records are (`heldOnOf`),
-   * which costs a listing of the scopes and two reads more.
+   * A user with nothing stored on the homeserver their packet names, or not looked up yet, is read where their records
+   * are (`heldOnOf`), which costs a listing of the scopes and two reads more.
    */
   async function readSnapshot(users: ReadonlySet<string>, full: ReadonlySet<string>, leaves: readonly LeafRequest[]) {
     const resolved = await store.readUserHomeservers([...users]);
@@ -467,18 +467,21 @@ export function createSocialIndexer(params: SocialIndexerParams): SocialIndexer 
     let asked = askAll();
     let exported = await store.exportScopes([...asked.values()], { runs: false });
     const holding = new Set([...asked].flatMap(([id, { author }]) => (exported.stamps.has(id) ? [author] : [])));
-    const unheld = new Set([...heldOn.keys()].filter((user) => !holding.has(user)));
+    // Before this device looked a user up, what a saved file brought is shown where the file put it.
+    const authors = new Set([...users, ...leaves.map(({ author }) => author)]);
+    const unheld = new Set([...authors].filter((user) => !holding.has(user)));
     if (unheld.size > 0) {
       const away = (await store.listScopes()).filter(
         ({ author, homeserver }) => unheld.has(author) && homeserver !== heldOn.get(author),
       );
       if (away.length > 0) {
         const { stamps } = await store.exportScopes(away, { runs: false });
-        for (const [user, homeserver] of heldOn) {
+        for (const user of unheld) {
           const stored = away.flatMap((scope) =>
             scope.author === user ? [{ homeserver: scope.homeserver, stamp: stamps.get(scopeId(scope)) ?? 0 }] : [],
           );
-          heldOn.set(user, heldOnOf(homeserver, stored));
+          const at = heldOnOf(heldOn.get(user) ?? null, stored);
+          if (at !== null) heldOn.set(user, at);
         }
         asked = askAll();
         exported = await store.exportScopes([...asked.values()], { runs: false });

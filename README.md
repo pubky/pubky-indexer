@@ -208,13 +208,15 @@ export const transport: IndexerTransport = {
 - An operation that read a homeserver its own check or another operation found restored meanwhile, or whose commit was
   refused, reads it again before it settles.
 - A user is read on the homeserver of the newest signed packet this device's lookups saw for them: a packet signed
-  earlier never replaces it. A lookup that misses or fails is never stored. The homeserver a saved file names for a
-  member is its writer's lookup, which a device never takes.
+  earlier never replaces it. A lookup that misses or fails is never stored. Every request for a user, a crawl's, a
+  fill's, a backfill's or a saved file's mark check, goes to that homeserver alone. The homeserver a saved file names
+  for a member is its writer's lookup, which a device never takes.
 - A user's records are served from the homeserver of their newest packet once it serves one of them, until then from
   the one that served them before (`held.ts`): a homeserver that answers with no record of a user, or fails, proves
   nothing of them, and nothing has unsaid what the one before served. That one is read no more, and the sync names the
   user missing, `notOnHomeserver` or `homeserverFailing`, with it as `previous`. Once the new one serves a record, its
-  records replace the old ones, which the next eviction drops.
+  records replace the old ones, which the next eviction drops. Before this device looked a user up, their records are
+  served from where a saved file put them, and their files are fetched once a lookup names that homeserver.
 - A record's file is read on the homeserver whose log named the record, and becomes its data only when its bytes
   match the event's hash, for a domain that checks one (`matchesHash`).
 - An author who wrote both trees is read through one (`SocialDomain.treeOf`), social v1 once it holds their profile.
@@ -622,10 +624,9 @@ once they land and the listeners took in `hot`, then the packs are fetched four 
 is pure: from the store's view, the files' marks and the verdicts, per homeserver, which runs apply and whether the
 store's own log goes; runs apply under the store's own epoch, and only the runs and member rows of the store's members,
 of the files' own members on a store that has none yet; of a full group only a run from the stream start or one joining
-what is stored from there, the crawl reading the rest. A run applies only on the homeserver this device resolves for
-its author, looked up as a scope sync does unless a lookup of its own is fresh: a file's writer may name any homeserver,
-and the fill and the view read from where the store holds a user's runs. A homeserver no applied run is on is never
-asked, not even for its mark, so a first load waits for the lookups of the authors in `hot`. Marks the store's log already holds need no verdict: its own, one
+what is stored from there, the crawl reading the rest. A load needs no lookup: a file's runs are what its writer saw,
+shown as written, and the homeservers it names only say where; a mark is checked only on the homeserver this device
+looks its author up on, else it proves nothing. Marks the store's log already holds need no verdict: its own, one
 below it whose event the store holds, and for a homeserver never read, the mark the files give when they give one; when
 they give several, each is verified. A save writes the delta of what the writer's base lacks (`savedIndex.known.ts`),
 less a head grown with no event. A fold, when the delta passes 48 KB, its oldest change is a day old or the folder has

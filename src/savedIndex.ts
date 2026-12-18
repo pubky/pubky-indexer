@@ -100,8 +100,6 @@ interface SavedIndexParams<D> {
    * log from one read before a restore, whatever names the two give it.
    */
   verifyMark: (homeserver: string, mark: HighWater) => Promise<MarkVerdict>;
-  /** `ApplierParams.resolveHomeservers`. */
-  resolveHomeservers: (users: readonly string[]) => Promise<ReadonlyMap<string, string | null>>;
   /** `ApplierParams.membersFromHot`. */
   membersFromHot?: () => boolean;
   /**
@@ -370,7 +368,6 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
     now,
     windowDays: params.windowDays,
     verifyMark: params.verifyMark,
-    resolveHomeservers: params.resolveHomeservers,
     announce: params.onChange,
     membersFromHot: params.membersFromHot,
   });
