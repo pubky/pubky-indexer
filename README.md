@@ -615,7 +615,8 @@ Files are sealed gzipped positional JSON (`indexFile.ts`, format version 8, spec
 `savedContent: false`, records the domain renders from (`needsBody` of `render`) are written without their data; a
 loading device fetches them as any record stored without its file, before it shows them. Same format, so a folder holds
 files of both. A change in what a build verifies or guarantees before it stores is a format
-change, and so a new folder; a folder of another version is never read, written or deleted. A load lists and reads the
+change, and so a new folder; a folder of another version is never read or written, and once a save wrote this
+version's, the files of older versions' folders are deleted. A load lists and reads the
 deltas beside `hot` and applies `hot` alone as soon as it lands, so the first screen waits for neither; the deltas apply
 once they land and the listeners took in `hot`, then the packs are fetched four at a time; a save waits for both. Planning a load (`savedIndex.plan.ts`)
 is pure: from the store's view, the files' marks and the verdicts, per homeserver, which runs apply and whether the

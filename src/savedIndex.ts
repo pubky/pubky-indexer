@@ -15,6 +15,7 @@ import { type Checks, createApplier, newChecks } from './savedIndex.apply.ts';
 import { type KnownScopes, laterAll, sameKnownScopes } from './savedIndex.known.ts';
 import {
   bucketOf,
+  deleteOlderVersions,
   deltaPath,
   fitToBudget,
   folderOf,
@@ -228,6 +229,8 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
   const folderPath = () => (folder ??= folderOf(groups));
   /** Until a load finds `hot`, the next flush that may fold does. */
   let foldWanted = true;
+  /** Whether a flush wrote this version's folder, after which the folders of older versions go once. */
+  let retired = false;
   /** The writers the last listing of the deltas found, this one included: a delta's share of the budget is theirs. */
   let writers = 1;
   /** The packs the `hot` the last load read names, for `loadPacks`, with what that load found of marks. */
@@ -319,6 +322,20 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
     }
     if (leaves.size > 0) params.onLeaves?.([...leaves.values()]);
     return { model, bytes: bytes.length };
+  }
+
+  /**
+   * Once this version's folder holds what this writer wrote, deletes the folders of older versions. Best effort: one a
+   * tab of an older build still folds in, or a call that fails, stays for the next run.
+   */
+  async function retireOlder(): Promise<void> {
+    if (retired) return;
+    retired = true;
+    try {
+      await deleteOlderVersions(files);
+    } catch (error) {
+      if (error instanceof IndexerAbortedError) throw error;
+    }
   }
 
   const isHot = (model: IndexFileModel<D>) => model.part.kind === 'hot';
@@ -564,6 +581,7 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
           if (folded !== null) {
             await writeState(folded);
             foldWanted = false;
+            await retireOlder();
             return 'folded';
           }
         }
@@ -587,6 +605,7 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
           since: state.since ?? now(),
           sent: delta.sent,
         });
+        await retireOlder();
         return 'delta';
       }),
   };

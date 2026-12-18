@@ -2376,7 +2376,8 @@ describe('saved index in the runtime', () => {
     expect([...w.files.files.keys()].filter((path) => path.startsWith(folder))).toEqual([]);
     const calls = w.files.requests.slice(from).map(({ op, path }) => `${op} ${path.slice(folder.length)}`);
     expect(calls[0]).toBe('lock hot');
-    expect(calls.slice(-2)).toEqual(['delete hot', 'unlock hot']);
+    // The folders of older versions go after, of which there are none here.
+    expect(calls.slice(-3)).toEqual(['delete hot', 'unlock hot', 'list ']);
     const state = parseState((await a.store.readMeta?.(stateKey('alice'))) ?? null);
     expect(state).toMatchObject({ base: {}, sent: {}, packs: {} });
     expect(state.gen).toBe(gen);
@@ -2405,6 +2406,29 @@ describe('saved index in the runtime', () => {
       deleteSavedIndex({ files: w.files, store: a.store, domain: savedDomain, seed: 'alice' }),
     ).rejects.toThrow(IndexFileLockedError);
     expect([...w.files.files.keys()]).toEqual(before);
+  });
+
+  it('deletes the folders of older versions once a save wrote its own, and with the saved index', async () => {
+    const w = world();
+    const older = ['5/g12345/hot', '6/gbb13a/d/wx', '6/gbb13a/hot', '7/gbb13a/p/4/0'];
+    for (const path of older) await w.files.write(path, new Uint8Array([1]));
+    const a = device(w, 'wa');
+    await a.sync();
+    expect(await a.flush()).toBe('folded');
+    expect([...w.files.files.keys()].filter((path) => !path.startsWith(FOLDER))).toEqual([]);
+
+    // A tab of an older build folding there keeps that folder for now, and the save lands all the same.
+    await w.files.write('6/gbb13a/hot', new Uint8Array([1]));
+    const held = await w.files.lock('6/gbb13a/hot', 30);
+    const b = device(w, 'wb');
+    await b.sync();
+    expect(await b.flush(false)).toBe('delta');
+    expect(w.files.files.has('6/gbb13a/hot')).toBe(true);
+
+    await w.files.unlock(held);
+    const count = w.files.files.size;
+    expect(await deleteSavedIndex({ files: w.files, store: a.store, domain: savedDomain, seed: 'alice' })).toBe(count);
+    expect([...w.files.files.keys()]).toEqual([]);
   });
 
   it('counts a pack load among the work a step down waits for', async () => {

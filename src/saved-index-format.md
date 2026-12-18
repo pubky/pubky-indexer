@@ -19,8 +19,9 @@ The host picks the folder's root in the user's storage; pubky-app uses `/priv/ap
   d/<writer>      one per writer, written only by it
 ```
 
-- `8` is the format version. A folder of another version is never read, written or deleted: an older build may still
-  use it. A new version is a new folder.
+- `8` is the format version. A folder of another version is never read or written. A new version is a new folder, and
+  a writer deletes the files of older versions' folders once it wrote to its own (`deleteOlderVersions`): no reader of
+  this version reads them, they take the user's quota, and before version 8 a host could leave them unsealed.
 - `<tag>` is the first five hex digits of the SHA-256 of the domain's group ids, sorted and joined with `,`. The social
   domain reads the groups `graph` and `activity`, so its folder is `8/gbb13a/`. A deploy that reads other paths takes
   other group ids (with the older social tree, `graph+<tree>` and `activity+<tree>`), and so another folder, since one

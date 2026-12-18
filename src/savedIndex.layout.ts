@@ -24,7 +24,10 @@ import type { IndexFiles } from './transport.types.ts';
 // under the lock, unlock. Every file is a set of valid runs, so any set of files a reader finds merges into a truthful
 // index; a lock keeps work from being lost, never truth.
 
-/** A folder of another format version is never read, written or deleted: an older build's tab may still use it. */
+/**
+ * The folder of this format version. A folder of another version is never read or written; one of an older version is
+ * deleted once this one is written (`deleteOlderVersions`).
+ */
 const VERSION_DIR = `${INDEX_FILE_VERSION}/`;
 const WRITER_KEY = 'savedIndex.writer';
 /** The meta key of what this writer knows of the seed's folder, of this format version: another's is not this one. */
@@ -239,9 +242,10 @@ const DELETE_LOCK_SECONDS = 30;
 
 /**
  * Deletes the domain's saved index folder of this format version, under the lock on `hot` so no fold writes `hot`
- * meanwhile, `hot` last, and forgets what this store knew of its files, so a later save writes everything again. Throws
- * `IndexFileLockedError` while another device folds. Any subset of the files is still a truthful index, so a delete cut
- * short leaves one. Another device that keeps a saved copy writes its delta again at its next save.
+ * meanwhile, `hot` last, and forgets what this store knew of its files, so a later save writes everything again; then
+ * the folders of older versions. Throws `IndexFileLockedError` while another device folds. Any subset of the files is
+ * still a truthful index, so a delete cut short leaves one. Another device that keeps a saved copy writes its delta
+ * again at its next save.
  */
 export async function deleteSavedIndex<D>(params: {
   files: IndexFiles;
@@ -251,7 +255,10 @@ export async function deleteSavedIndex<D>(params: {
 }): Promise<number> {
   const { files, store, domain, seed } = params;
   // In the store's lane, so no save or load of this store writes back what it knew of the files meanwhile.
-  return inLane(store, () => deleteFolder(files, store, domain, seed));
+  return inLane(store, async () => {
+    const deleted = await deleteFolder(files, store, domain, seed);
+    return deleted + (await deleteOlderVersions(files));
+  });
 }
 
 async function deleteFolder<D>(files: IndexFiles, store: IndexStore<D>, domain: Domain<D>, seed: string) {
@@ -269,4 +276,25 @@ async function deleteFolder<D>(files: IndexFiles, store: IndexStore<D>, domain: 
   } finally {
     await files.unlock(lock);
   }
+}
+
+/** The format version a path's top folder names, `null` for a path outside any. */
+function versionOf(path: string): number | null {
+  const top = /^(\d+)\//.exec(path);
+  return top === null ? null : Number(top[1]);
+}
+
+/**
+ * Deletes every file of the folders of older format versions, whatever their groups: no build of this version reads
+ * them, they take the user's quota, and before version 8 a host could leave them unsealed, readable by the storage's
+ * operator. Throws `IndexFileLockedError` while a tab of an older build folds there; any subset of its files is still
+ * a truthful index, so a delete cut short leaves one, for the next call to finish. The count deleted.
+ */
+export async function deleteOlderVersions(files: IndexFiles): Promise<number> {
+  const older = (await files.list('')).filter((path) => {
+    const version = versionOf(path);
+    return version !== null && version < INDEX_FILE_VERSION;
+  });
+  for (const path of older) await files.delete(path);
+  return older.length;
 }
