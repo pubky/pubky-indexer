@@ -91,7 +91,7 @@ indexer.start(accountPublicKey);
 The library never touches the network. The host hands it an `IndexerTransport` (`src/transport.types.ts`) and throws
 only the library's errors across it: `RateLimitedError` for a 429, `HomeserverUnreachableError` for anything else.
 A sketch over `@synonymdev/pubky`, with no saved index (a signed-in host also fills `indexFiles` from the user's
-private storage and turns `savedIndex` on):
+private storage and passes a sealer as `savedIndex`):
 
 ```ts
 import { Pubky, PublicKey } from '@synonymdev/pubky';
@@ -579,7 +579,7 @@ another store directly; the runtime cannot tell them apart.
 | `crawler.homeserverConcurrency`                      | 6                 | requests in flight per homeserver; raise it for HTTP/2                            |
 | `crawler.excluded`                                   | none              | users the crawl skips and never names missing; changed at runtime (`setExcluded`) |
 | `crawler.storageLimitBytes`                          | none              | bytes of entries the store keeps (Limit, above)                                   |
-| `savedIndex`, `sealer`                               | false, none       | keep and load the saved index, sealed by `sealer`; needs a store with meta values |
+| `savedIndex`                                         | `null`            | a sealer: keep and load the saved index, sealed; needs a store with meta values   |
 | `savedBudgetBytes`                                   | 8 MB              | the saved index folder, packed and sealed: what the user's storage quota allows   |
 | `savedContent`                                       | true              | off, the saved index keeps rendered records as pointers alone                     |
 | `saveMinIntervalMs`, `loadWaitMs`                    | 60 s, 3 s         | least time between saves after scope syncs; longest a first sync waits for `hot`  |
@@ -598,7 +598,7 @@ indexer's status at most every 250 ms (at once as it starts to answer and as it 
 
 ## Saved index
 
-The index also lives in a folder of the user's own storage, `<transport index root>/6/g<tag>/`, the tag the first five
+The index also lives in a folder of the user's own storage, `<transport index root>/8/g<tag>/`, the tag the first five
 hex digits of the SHA-256 of the domain's sorted group ids, so a deploy reading other groups keeps its own folder:
 
 - `hot`, shared: every member with hop and homeserver, each homeserver's epoch and mark, the pack directory and the
@@ -610,7 +610,7 @@ hex digits of the SHA-256 of the domain's sorted group ids, so a deploy reading 
   doubles past a 512 KB mean pack, halves under 128 KB, and drops to none under half of `hot`'s bound.
 - `d/<writer>`, one per device: what changed in its store since its changes were last folded.
 
-Files are gzipped positional JSON (`indexFile.ts`, format version 6, specified for other programs in
+Files are sealed gzipped positional JSON (`indexFile.ts`, format version 8, specified for other programs in
 [`src/saved-index-format.md`](src/saved-index-format.md)), records with their data and hash, each payload checked by the domain's `reviveData`. With
 `savedContent: false`, records the domain renders from (`needsBody` of `render`) are written without their data; a
 loading device fetches them as any record stored without its file, before it shows them. Same format, so a folder holds
@@ -659,7 +659,9 @@ newest first. A file is also trimmed until it unpacks within 64 MB. What a trim 
 writer never sends it again, and a reader crawls it. A write the homeserver refuses as over quota (507, the transport's
 `StorageFullError`) lands nothing, so the folder stays readable; the runtime reports it as the saved index's error and
 saves no more until it starts again.
-Unsealed, they are plain gzip under `/priv`: the homeserver's operator can read them and plant runs.
+Every file is sealed (`createIndexSealer`): AES-256-GCM under the user's key of the file's full path, the path bound as
+additional data, so the homeserver's operator can neither read the files nor swap or plant one. A host without the
+user's keys keeps no saved index.
 
 ## What it needs from a homeserver
 

@@ -8,6 +8,8 @@ import path from 'node:path';
 import v8 from 'node:v8';
 import { buildFollow, buildPost, buildTag, buildUri, buildUser, createMediaHasher } from 'pubky-social-specs';
 import { FakeNetwork } from '../src/fakeNetwork.ts';
+import { INDEX_FILE_VERSION } from '../src/indexFile.ts';
+import { createIndexSealer } from '../src/indexSealer.ts';
 import { createMemoryStore } from '../src/memoryStore.ts';
 import { createSocialDomain } from '../src/social/social.domain.ts';
 import { createSocialIndexer } from '../src/social/socialIndexer.ts';
@@ -359,6 +361,17 @@ function waitForLog(indexer, test, ms) {
   });
 }
 
+/** A key per path, as the Pubky SDK derives the user's: HKDF-SHA-256 of one secret over the path. */
+const benchSecret = crypto.subtle.importKey('raw', new Uint8Array(32).fill(1), 'HKDF', false, ['deriveKey']);
+const benchKeyOf = async (path) =>
+  crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(path) },
+    await benchSecret,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+
 async function benchSize(n) {
   const g0 = performance.now();
   const world = generate(n);
@@ -368,7 +381,9 @@ async function benchSize(n) {
   const domain = createSocialDomain();
   // As the app makes it: only the records whose file the domain fetches are listed to fetch.
   const storeOf = () => createMemoryStore({ filePaths: domain.filePaths, groups: domain.groups });
-  const options = { savedIndex: true };
+  // Sealed under a key per path, as the app seals it.
+  const sealer = createIndexSealer(benchKeyOf);
+  const options = { savedIndex: sealer };
 
   const heapBefore = heapNow();
   const watch = heapWatch('cold');
@@ -408,7 +423,8 @@ async function benchSize(n) {
   for (const [p, bytes] of network.indexFiles.files) {
     const file = path.join(savedDir, p.replace(/^\/+/, ''));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, bytes);
+    // The decode is timed alone; a base from before version 8 wrote its files unsealed.
+    fs.writeFileSync(file, INDEX_FILE_VERSION >= 8 ? await sealer.open(bytes, p) : bytes);
   }
   const decode = JSON.parse(
     execFileSync(process.execPath, ['--experimental-transform-types', new URL('./bench-decode.mjs', import.meta.url).pathname, savedDir], {

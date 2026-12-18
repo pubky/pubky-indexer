@@ -277,7 +277,7 @@ export function createIndexerRuntime<D>(params: RuntimeParams<D>): IndexerRuntim
   // A tester's diagnostics then say how the page's main thread fared while the index ran.
   watchMainThread();
   const options = { ...DEFAULT_RUNTIME_OPTIONS, ...params.options };
-  const checksLock = options.savedIndex && options.indexerLock;
+  const checksLock = options.savedIndex !== null && options.indexerLock;
   const log = createEventLog(now);
   const meter = createActivityMeter(now, () => scheduleReport());
   const crawler: Crawler = createCrawler({
@@ -457,7 +457,7 @@ export function createIndexerRuntime<D>(params: RuntimeParams<D>): IndexerRuntim
       syncFailed: syncMissed.syncFailed,
       asOf,
       storage: crawlerOptions.storageLimitBytes === null ? null : newerUse(crawler.storageUse(), storedUse),
-      ...(options.savedIndex ? { savedIndex: saved.status() } : {}),
+      ...(options.savedIndex !== null ? { savedIndex: saved.status() } : {}),
       indexedElsewhere: state.reading,
     };
   }
@@ -1380,7 +1380,7 @@ export function createIndexerRuntime<D>(params: RuntimeParams<D>): IndexerRuntim
     start(seed) {
       if (outdated || (state.started && state.seed === seed)) return;
       stop();
-      state = startRun(state, seed, options.savedIndex, checksLock);
+      state = startRun(state, seed, options.savedIndex !== null, checksLock);
       rereadWaiters = [];
       controller = new AbortController();
       currentLoad = null;

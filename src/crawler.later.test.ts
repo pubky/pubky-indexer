@@ -18,6 +18,7 @@ import { FakeNetwork } from './fakeNetwork.ts';
 import { HomeserverUnreachableError } from './indexer.errors.ts';
 import { createMemoryStore } from './memoryStore.ts';
 import type { PathPattern } from './pathPattern.ts';
+import { UNSEALED } from './runtime.fixtures.ts';
 import { createSavedIndex } from './savedIndex.ts';
 import { scopeId } from './store.helpers.ts';
 import type { IndexStore } from './store.types.ts';
@@ -172,6 +173,7 @@ describe('crawler files fetched after the commit', () => {
         windowDays: 30,
         budget: Infinity,
         expiryMs: DAY_MS,
+        sealer: UNSEALED,
         verifyMark: crawlerOf(into).verifyMark,
         onChange: () => undefined,
       });

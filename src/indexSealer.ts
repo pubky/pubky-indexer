@@ -4,34 +4,33 @@ import type { IndexSealer } from './runtime.types.ts';
 const NONCE_BYTES = 12;
 
 /**
- * Seals each index file with AES-256-GCM under a key of its own, derived from `key` and the file's path with
- * HKDF-SHA-256, so a file opens only at the path it was written to: a homeserver cannot swap two files. A sealed file
- * is a random 96-bit nonce and the ciphertext with its tag. `key` is the user's secret for the index folder, such as
- * the content key the SDK derives for it; every device of the user needs the same one.
+ * Seals each index file with AES-256-GCM under the key `keyOf` gives for its path, the path also bound as additional
+ * data, so a file opens only at the path it was written to: a homeserver cannot swap two files. A sealed file is a
+ * random 96-bit nonce and the ciphertext with its tag. `keyOf` takes the file's path in the index folder; every
+ * device of the user needs the same key for a path, such as the content key the Pubky SDK derives for the file's
+ * full path (`EncryptionKeys.deriveCryptoKeyForPath`).
  */
-export function createIndexSealer(key: Uint8Array): IndexSealer {
-  const base = crypto.subtle.importKey('raw', new Uint8Array(key), 'HKDF', false, ['deriveKey']);
+export function createIndexSealer(keyOf: (path: string) => Promise<CryptoKey>): IndexSealer {
   const keys = new Map<string, Promise<CryptoKey>>();
-  const keyOf = (path: string) => {
-    let derived = keys.get(path);
-    if (derived === undefined) {
-      derived = base.then((material) =>
-        crypto.subtle.deriveKey(
-          { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(`index:${path}`) },
-          material,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt'],
-        ),
-      );
-      keys.set(path, derived);
+  const keyAt = (path: string) => {
+    let key = keys.get(path);
+    if (key === undefined) {
+      key = keyOf(path);
+      keys.set(path, key);
+      // A key that failed is asked again next time.
+      void key.catch(() => keys.delete(path));
     }
-    return derived;
+    return key;
   };
+  const cipher = (iv: BufferSource, path: string): AesGcmParams => ({
+    name: 'AES-GCM',
+    iv,
+    additionalData: new TextEncoder().encode(path),
+  });
   return {
     async seal(bytes, path) {
       const iv = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
-      const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(path), new Uint8Array(bytes));
+      const sealed = await crypto.subtle.encrypt(cipher(iv, path), await keyAt(path), new Uint8Array(bytes));
       const out = new Uint8Array(NONCE_BYTES + sealed.byteLength);
       out.set(iv);
       out.set(new Uint8Array(sealed), NONCE_BYTES);
@@ -39,12 +38,10 @@ export function createIndexSealer(key: Uint8Array): IndexSealer {
     },
     async open(bytes, path) {
       if (bytes.length < NONCE_BYTES) throw new IndexerError(`sealed index file ${path} is truncated`);
+      const key = await keyAt(path);
       try {
-        const opened = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: bytes.slice(0, NONCE_BYTES) },
-          await keyOf(path),
-          bytes.slice(NONCE_BYTES),
-        );
+        const iv = bytes.slice(0, NONCE_BYTES);
+        const opened = await crypto.subtle.decrypt(cipher(iv, path), key, bytes.slice(NONCE_BYTES));
         return new Uint8Array(opened);
       } catch (error) {
         throw new IndexerError(`index file ${path} does not open under this key`, { cause: error });

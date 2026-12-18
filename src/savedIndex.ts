@@ -92,7 +92,7 @@ interface SavedIndexParams<D> {
   /** Another writer's delta that was folded and not written for this long is deleted by a fold. */
   expiryMs: number;
   /** Seals each file after it is compressed; a file that does not open is refused, and a fold never overwrites it. */
-  sealer?: IndexSealer;
+  sealer: IndexSealer;
   limits?: Partial<SavedIndexLimits>;
   /**
    * Verifies a mark against the homeserver's live log (`Crawler.verifyMark`): what tells a file read from the stored
@@ -305,7 +305,7 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
   ): Promise<ReadResult<D>> {
     let model: IndexFileModel<D>;
     try {
-      model = await decodeIndexFile(sealer === undefined ? bytes : await sealer.open(bytes, path), revive);
+      model = await decodeIndexFile(await sealer.open(bytes, path), revive);
     } catch (error) {
       if (error instanceof IndexFileError && error.code === 'unavailable') throw error;
       return error instanceof IndexFileError && error.code === 'unknown-version' ? 'unsupported' : 'bad';
@@ -333,7 +333,7 @@ export function createSavedIndex<D>(params: SavedIndexParams<D>): SavedIndex {
    */
   async function put(path: string, bytes: Uint8Array, lock?: IndexFileLock) {
     await decodeIndexFile(bytes);
-    const sealed = sealer === undefined ? bytes : await sealer.seal(bytes, path);
+    const sealed = await sealer.seal(bytes, path);
     await files.write(path, sealed, lock);
     return sealed.length;
   }

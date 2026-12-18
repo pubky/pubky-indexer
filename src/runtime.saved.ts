@@ -73,7 +73,7 @@ interface SavedIndexDriverParams<D> {
   schedule: Schedule;
   hops: number;
   windowDays: number;
-  options: Pick<RuntimeOptions, 'savedIndex' | 'saveMinIntervalMs' | 'savedBudgetBytes' | 'savedContent' | 'sealer'>;
+  options: Pick<RuntimeOptions, 'savedIndex' | 'saveMinIntervalMs' | 'savedBudgetBytes' | 'savedContent'>;
   /** Each change the files make, as it lands: a load's, a pack's, a fold's take-in; whether it left files to fetch. */
   announce: (change: StoreChange, filesLeft: boolean) => void;
   /** `ApplierParams.membersFromHot`. */
@@ -112,11 +112,12 @@ export function createSavedIndexDriver<D>(params: SavedIndexDriverParams<D>) {
   let later: Promise<void> | null = null;
   let saving: Promise<void> | null = null;
 
-  /** The run's saved index; `null` in visitor mode or on a store without a writer id. */
+  /** The run's saved index; `null` in visitor mode, without a sealer or on a store without a writer id. */
   function indexOf(): Promise<SavedIndex | null> {
     const { signal } = run;
     const owner = seed;
-    if (owner === null) return Promise.resolve(null);
+    const sealer = options.savedIndex;
+    if (owner === null || sealer === null) return Promise.resolve(null);
     index ??= writerIdOf(store).then((writer) =>
       writer === null
         ? null
@@ -134,7 +135,7 @@ export function createSavedIndexDriver<D>(params: SavedIndexDriverParams<D>) {
             budget: options.savedBudgetBytes,
             content: options.savedContent,
             expiryMs: WRITER_EXPIRY_MS,
-            sealer: options.sealer,
+            sealer,
             verifyMark: (homeserver, mark) => crawler.verifyMark(homeserver, mark, signal),
             onChange: params.announce,
             membersFromHot: params.membersFromHot,
@@ -237,7 +238,7 @@ export function createSavedIndexDriver<D>(params: SavedIndexDriverParams<D>) {
       dirty = false;
       lastSaveAt = null;
       loading = null;
-      if (!options.savedIndex || owner === null) return;
+      if (options.savedIndex === null || owner === null) return;
       // Best effort: the time stays unknown on a store without meta, or one that cannot read it.
       void store
         .readMeta?.(savedAtKey(owner))
@@ -283,7 +284,9 @@ export function createSavedIndexDriver<D>(params: SavedIndexDriverParams<D>) {
     save(force: boolean, after: Promise<void> | null = null, mayFold = false): void {
       const mine = run;
       // A full storage refuses every write until the user frees space: no save of this run asks it again.
-      if (!options.savedIndex || seed === null || saving !== null || status.error instanceof StorageFullError) return;
+      if (options.savedIndex === null || seed === null || saving !== null || status.error instanceof StorageFullError) {
+        return;
+      }
       if (!force && lastSaveAt !== null && now() - lastSaveAt < options.saveMinIntervalMs) return;
       const owner = seed;
       saving = (after ?? Promise.resolve())

@@ -17,7 +17,7 @@ import { createIndexerRuntime } from './indexer.ts';
 import { HomeserverUnreachableError } from './indexer.errors.ts';
 import { indexState } from './indexState.ts';
 import { createMemoryStore } from './memoryStore.ts';
-import { createTabs, fakeTime, settle } from './runtime.fixtures.ts';
+import { createTabs, fakeTime, settle, UNSEALED } from './runtime.fixtures.ts';
 import type { Coordination, RuntimeOptions, RuntimeStatus, Schedule } from './runtime.types.ts';
 import { scopeId } from './store.helpers.ts';
 import type { IndexStore } from './store.types.ts';
@@ -580,7 +580,7 @@ describe('createIndexerRuntime fill', () => {
         domain: taggedDomain,
         now: () => time.clock.now,
         schedule: time.schedule,
-        options: { savedIndex: true },
+        options: { savedIndex: UNSEALED },
       });
     const advanceUntil = async (done: () => boolean, stepMs = 10) => {
       for (let i = 0; i < 400 && !done(); i += 1) await time.advance(stepMs);

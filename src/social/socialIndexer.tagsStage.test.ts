@@ -12,6 +12,7 @@ import { FakeNetwork } from '../fakeNetwork.ts';
 import { createMemoryStore } from '../memoryStore.ts';
 import type { StoreBatch } from '../store.types.ts';
 import type { IndexerTransport } from '../transport.types.ts';
+import { UNSEALED } from '../runtime.fixtures.ts';
 import { answersInTasks, LONG_TASK_OPS, workPerTurn } from '../workCount.fixtures.ts';
 import { blake3Hash } from './social.fixtures.ts';
 import type { SocialData } from './social.types.ts';
@@ -194,7 +195,7 @@ describe('the tags stage of a first read the size of a production network', () =
         store: createMemoryStore<SocialData>(),
         now: () => Date.now(),
         coordination: null,
-        options: { savedIndex: true, saveMinIntervalMs: 0 },
+        options: { savedIndex: UNSEALED, saveMinIntervalMs: 0 },
       });
       indexer.start(SEED);
       await indexer.whenSynced();

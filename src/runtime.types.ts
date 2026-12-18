@@ -20,8 +20,8 @@ import type { IndexStore } from './store.types.ts';
 import type { IndexerTransport } from './transport.types.ts';
 
 /**
- * Seals each saved index file after it is compressed and before it is written, and opens it after it is read, for
- * example with a key only the user holds (`createIndexSealer`). `path` is the file's path in the index folder.
+ * Seals each saved index file after it is compressed and before it is written, and opens it after it is read, with keys
+ * only the user holds (`createIndexSealer`). `path` is the file's path in the index folder.
  */
 export interface IndexSealer {
   seal(bytes: Uint8Array, path: string): Promise<Uint8Array>;
@@ -43,14 +43,14 @@ export const INDEX_FILE_TIMEOUT_MS = 2 * 60 * 1000;
 
 export interface RuntimeOptions {
   /**
-   * Keeps the index in a folder of the user's storage that every device of theirs shares (`savedIndex.ts`), and
-   * starts from it: a new device, or one that lost its local store, starts warm. Needs a store with meta values.
+   * With a sealer, keeps the index in a folder of the user's storage that every device of theirs shares
+   * (`savedIndex.ts`), every file sealed by it, and starts from it: a new device, or one that lost its local store,
+   * starts warm. A file that does not open is refused, and never overwritten. `null` keeps none. Needs a store with
+   * meta values.
    */
-  savedIndex: boolean;
+  savedIndex: IndexSealer | null;
   /** Least time between two saves after scope syncs; the save when pausing waits for none. */
   saveMinIntervalMs: number;
-  /** Seals the saved index files; a file that does not open is refused, and never overwritten. */
-  sealer?: IndexSealer;
   /**
    * Largest the saved index folder aims for, packed and sealed, 8 MB by default. It lives in the user's storage, whose
    * quota the homeserver's operator sets and a scoped session cannot read, so the host passes what it knows of it: a
@@ -85,7 +85,7 @@ export interface RuntimeOptions {
 }
 
 export const DEFAULT_RUNTIME_OPTIONS: Readonly<RuntimeOptions> = Object.freeze({
-  savedIndex: false,
+  savedIndex: null,
   saveMinIntervalMs: 60 * 1000,
   savedBudgetBytes: SAVED_BUDGET_BYTES,
   loadWaitMs: 3 * 1000,

@@ -1,5 +1,5 @@
 import { FakeNetwork } from './fakeNetwork.ts';
-import type { Coordination, CoordinationMessage, Schedule } from './runtime.types.ts';
+import type { Coordination, CoordinationMessage, IndexSealer, Schedule } from './runtime.types.ts';
 import type { IndexerTransport, ReadEventsRequest } from './transport.types.ts';
 
 // Test-only: fake time, a fake set of tabs, and a transport that shows whether two crawls ever overlap.
@@ -209,4 +209,26 @@ export class GatedNetwork extends FakeNetwork {
     }
     return super.readEvents(request);
   }
+}
+
+/** A sealer that leaves every file as it is, for tests of what the files hold: sealing has tests of its own. */
+export const UNSEALED: IndexSealer = Object.freeze({
+  seal: async (bytes: Uint8Array) => bytes,
+  open: async (bytes: Uint8Array) => bytes,
+});
+
+/**
+ * One user's keys for `createIndexSealer`, as the Pubky SDK hands them over: a non-extractable AES-GCM key per path,
+ * the same for every device of the user, derived from the user's `secret` and the path with HKDF-SHA-256.
+ */
+export function pathKeys(secret: number): (path: string) => Promise<CryptoKey> {
+  const base = crypto.subtle.importKey('raw', new Uint8Array(32).fill(secret), 'HKDF', false, ['deriveKey']);
+  return async (path) =>
+    crypto.subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(path) },
+      await base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt'],
+    );
 }

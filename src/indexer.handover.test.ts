@@ -6,7 +6,7 @@ import { createIndexerRuntime } from './indexer.ts';
 import { IndexerAbortedError } from './indexer.errors.ts';
 import { indexState } from './indexState.ts';
 import { createMemoryStore } from './memoryStore.ts';
-import { createTabs, fakeTime, GatedNetwork, settle, tracked, type TrackedRead } from './runtime.fixtures.ts';
+import { createTabs, fakeTime, GatedNetwork, settle, tracked, type TrackedRead, UNSEALED } from './runtime.fixtures.ts';
 import type { Coordination, RuntimeOptions } from './runtime.types.ts';
 import type { IndexStore } from './store.types.ts';
 import type { IndexerTransport } from './transport.types.ts';
@@ -199,7 +199,7 @@ describe('one tab alone', () => {
     ['reach', { crawler: { hops: 1 } }, false],
     ['history', { crawler: { windowDays: 7 } }, false],
     ['storage limit', { crawler: { storageLimitBytes: 50_000 } }, false],
-    ['saved copy', { savedIndex: true }, false],
+    ['saved copy', { savedIndex: UNSEALED }, false],
     ['a reload', {}, false],
     ['clear', {}, true],
   ];
@@ -662,7 +662,7 @@ describe('the saved copy', () => {
         domain: testDomain,
         now: () => w.time.clock.now,
         schedule: w.time.schedule,
-        options: { savedIndex: true, saveMinIntervalMs: 0 },
+        options: { savedIndex: UNSEALED, saveMinIntervalMs: 0 },
       });
     const before = session();
     before.start('alice');

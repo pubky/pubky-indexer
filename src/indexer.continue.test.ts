@@ -5,7 +5,7 @@ import { isMarkCheck } from './fakeNetwork.ts';
 import { createIndexerRuntime } from './indexer.ts';
 import { indexState } from './indexState.ts';
 import { createMemoryStore } from './memoryStore.ts';
-import { createTabs, fakeTime, GatedNetwork, settle, tracked } from './runtime.fixtures.ts';
+import { createTabs, fakeTime, GatedNetwork, settle, tracked, UNSEALED } from './runtime.fixtures.ts';
 import { type Coordination, type CoordinationMessage, type RuntimeOptions, TAB_PROTOCOL } from './runtime.types.ts';
 
 const REPORT = 1000;
@@ -130,7 +130,7 @@ describe('a sync that goes on from where another stopped', () => {
       domain: testDomain,
       now: () => w.time.clock.now,
       schedule: w.time.schedule,
-      options: { savedIndex: true },
+      options: { savedIndex: UNSEALED },
     });
     w.network.hold('dave');
     runtime.start('alice');
@@ -171,7 +171,7 @@ describe('the reader’s record across a handover', () => {
   it('keeps the saved copy’s time and the counters of the tab that read before', async () => {
     const w = world();
     const tabs = createTabs();
-    const options = { savedIndex: true, saveMinIntervalMs: 0 };
+    const options = { savedIndex: UNSEALED, saveMinIntervalMs: 0 };
     const first = tabOf(w, tabs.join(), options);
     const second = tabOf(w, tabs.join(), options);
     first.runtime.start('alice');

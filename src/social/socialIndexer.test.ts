@@ -6,7 +6,7 @@ import { FakeNetwork } from '../fakeNetwork.ts';
 import { IndexerNotStartedError } from '../indexer.errors.ts';
 import { decodeIndexFile, encodeIndexFile } from '../indexFile.ts';
 import { createMemoryStore } from '../memoryStore.ts';
-import { createTabs, fakeTime, settle } from '../runtime.fixtures.ts';
+import { createTabs, fakeTime, settle, UNSEALED } from '../runtime.fixtures.ts';
 import type { RuntimeOptions } from '../runtime.types.ts';
 import type { IndexStore } from '../store.types.ts';
 import type { IndexerTransport } from '../transport.types.ts';
@@ -745,7 +745,7 @@ describe('createSocialIndexer', () => {
   });
 
   it('starts a second device from the first one’s saved index and serves its posts once fetched', async () => {
-    const { fixture, network, indexerOf } = socialWorld({}, { savedIndex: true });
+    const { fixture, network, indexerOf } = socialWorld({}, { savedIndex: UNSEALED });
     const { image, quote, repost } = fixture.posts;
     const first = indexerOf();
     first.start(ALICE);
@@ -762,7 +762,7 @@ describe('createSocialIndexer', () => {
   });
 
   it('fetches each leaf a saved file names once, and links a reply it holds aimed at the seed', async () => {
-    const { fixture, network, time, indexerOf } = socialWorld({ hops: 1 }, { savedIndex: true, indexerLock: true });
+    const { fixture, network, time, indexerOf } = socialWorld({ hops: 1 }, { savedIndex: UNSEALED, indexerLock: true });
     const { gone, orphan } = fixture.posts;
     const first = indexerOf();
     first.start(ALICE);
@@ -813,7 +813,7 @@ describe('createSocialIndexer', () => {
   });
 
   it('never writes a visited user or a post loaded alone into the saved index', async () => {
-    const { fixture, network, indexerOf } = socialWorld({ hops: 1 }, { savedIndex: true });
+    const { fixture, network, indexerOf } = socialWorld({ hops: 1 }, { savedIndex: UNSEALED });
     const { transport, state } = countingWrites(network);
     const indexer = indexerOf(transport);
     indexer.start(ALICE);
@@ -896,7 +896,7 @@ describe('createSocialIndexer', () => {
   describe('as a visitor', () => {
     /** A visitor over the fixture network, with a saved index on that it must never touch. */
     function visitor() {
-      const world = socialWorld({}, { savedIndex: true });
+      const world = socialWorld({}, { savedIndex: UNSEALED });
       const touched = { files: 0 };
       const { network } = world;
       const transport: IndexerTransport = {
@@ -1223,7 +1223,7 @@ describe('createSocialIndexer', () => {
   });
 
   it('serves the following feed from another device’s file before any stream or body answers', async () => {
-    const { fixture, network, time, indexerOf } = socialWorld({}, { savedIndex: true });
+    const { fixture, network, time, indexerOf } = socialWorld({}, { savedIndex: UNSEALED });
     const { image, quote, repost } = fixture.posts;
     const first = indexerOf();
     first.start(ALICE);

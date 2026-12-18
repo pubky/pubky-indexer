@@ -1,4 +1,4 @@
-# Saved index format, version 6
+# Saved index format, version 8
 
 The indexer keeps a copy of its index in the user's own storage, so another device of the user starts from it instead
 of crawling the network again. This page specifies that copy's files, so a program other than this library can read and
@@ -13,16 +13,16 @@ The host picks the folder's root in the user's storage; pubky-app uses `/priv/ap
 
 ```
 <root>indexer.lock    the indexer lock, never a file
-<root>6/g<tag>/
+<root>8/g<tag>/
   hot             shared by every writer
   p/<S>/<b>       shared: pack b of S
   d/<writer>      one per writer, written only by it
 ```
 
-- `6` is the format version. A folder of another version is never read, written or deleted: an older build may still
+- `8` is the format version. A folder of another version is never read, written or deleted: an older build may still
   use it. A new version is a new folder.
 - `<tag>` is the first five hex digits of the SHA-256 of the domain's group ids, sorted and joined with `,`. The social
-  domain reads the groups `graph` and `activity`, so its folder is `6/gbb13a/`. A deploy that reads other paths takes
+  domain reads the groups `graph` and `activity`, so its folder is `8/gbb13a/`. A deploy that reads other paths takes
   other group ids (with the older social tree, `graph+<tree>` and `activity+<tree>`), and so another folder, since one
   file cannot hold runs of two group sets.
 - `hot` holds every member, each homeserver's epoch and mark, the pack directory and which deltas were folded; the
@@ -50,21 +50,36 @@ file (404) and changes nothing. A homeserver without locks never refuses it, so 
 
 ## Bytes
 
-A file is the gzip of the UTF-8 JSON of one array (below). A sealed file is a 12-byte random nonce followed by the
-AES-256-GCM ciphertext and tag of those gzip bytes, under a key of the file's own: HKDF-SHA-256 of the user's index key,
-empty salt, info `index:<path>` with `<path>` the file's path inside the root (`6/gbb13a/hot`). A file therefore opens
-only at the path it was written to. Sealing is off unless the host passes a sealer; unsealed files are plain gzip, which
-the homeserver's operator can read.
+Every file is sealed. Inside the seal, a file is the gzip of the UTF-8 JSON of one array (below). On storage it is:
+
+```
+nonce (12 bytes, random) || AES-256-GCM ciphertext of the gzip bytes || tag (16 bytes)
+```
+
+- **Key**: the user's content key of the file's full storage path, `<root><path>`, such as
+  `/priv/app.pubky/v1/index/8/gbb13a/hot`. It is the key the Pubky SDK derives for that path from the user's identity
+  (hierarchical keys v1, see the SDK's
+  [scoped encryption keys](https://github.com/pubky/pubky-homeserver/blob/v0.18.0/docs/scoped-encryption-keys.md)):
+  `deriveCryptoKeyForPath` or `deriveForPath` in JS, `derive_for_path` in Rust. Any program whose grant holds `e` on
+  the root, or on a folder above it, through a signed approval gets the same key for the same path, on any device.
+- **Additional data**: the UTF-8 bytes of `<path>`, the file's path inside the root (`8/gbb13a/hot`).
+- **Nonce**: 96 random bits, new for every write.
+
+A file therefore opens only at the path it was written to: the key and the additional data both name the path, so a
+file moved, a byte changed, another user's file or a file of another version (the version is the path's first segment,
+and the array's first element) does not open, and a reader refuses it. A writer never overwrites a file it could not
+open. The library's sealer is `createIndexSealer(keyOf)`, where the host's `keyOf(path)` returns the key of
+`<root><path>`. A user who has not granted the key keeps no saved index.
 
 ## The file
 
 ```
-[6, kind, writer, writtenAt, seed, hops, windowDays, keys, members, homeservers, runs, extra]
+[8, kind, writer, writtenAt, seed, hops, windowDays, keys, members, homeservers, runs, extra]
 ```
 
 | Field         | Value                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------- |
-| `6`           | The format version. Any other number: refuse the file as `unknown-version`.                    |
+| `8`           | The format version. Any other number: refuse the file as `unknown-version`.                    |
 | `kind`        | `"hot"`, `"pack"` or `"delta"`.                                                                |
 | `writer`      | Who wrote it last: 1 to 64 of `A-Z a-z 0-9 _ -`. A delta's writer is also its file name.       |
 | `writtenAt`   | When it was written, ms since the epoch, a non-negative integer.                               |
@@ -187,18 +202,20 @@ once the files it wrote hold all of it. A writer's duty that changes nothing a r
 version. Carrying leaf runs through a fold is kept within version 6: this reader keeps leaf runs out of its index and
 applies the rest of the file wherever they sit. Builds of it from before leaf runs existed refuse a file that carries
 them, and a writer never overwrites a file it refused; none of those builds was released, so no released reader is
-affected.
+affected. Version 8 seals every file (Bytes); before it a host chose whether to seal, so a reader could not tell from
+the folder what its files were. Version 7 was used by builds that were never released, whose folders may hold plain
+files, so sealed files skipped it.
 
 ## Example
 
-A `hot` holding a whole index, pointers only: the seed `alice` follows `bob`, both on `hs1`. Real files name z-base-32
+The array inside the seal of a `hot` holding a whole index, pointers only: the seed `alice` follows `bob`, both on `hs1`. Real files name z-base-32
 keys; these are stand-ins.
 
 <!-- saved-index-example:start -->
 
 ```json
 [
-  6,
+  8,
   "hot",
   "w1a2b3c4d5",
   1764590400000,

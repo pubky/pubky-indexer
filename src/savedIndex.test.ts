@@ -42,7 +42,7 @@ import { createIndexSealer } from './indexSealer.ts';
 import { isFirstRead } from './indexState.ts';
 import { createMemoryStore } from './memoryStore.ts';
 import { mergeRuns } from './merge.ts';
-import { fakeTime, settle } from './runtime.fixtures.ts';
+import { fakeTime, pathKeys, settle, UNSEALED } from './runtime.fixtures.ts';
 import { createSavedIndexDriver } from './runtime.saved.ts';
 import {
   DEFAULT_RUNTIME_OPTIONS,
@@ -78,7 +78,7 @@ import type { IndexerTransport, IndexFiles, ReadEventsRequest } from './transpor
 const HOUR_MS = 60 * 60 * 1000;
 const PATHS: Record<string, string[]> = { [GRAPH]: [FOLLOWS], [ACTIVITY]: [POSTS, TAGS] };
 /** The folder of the test domain's groups: the first 5 hex digits of the SHA-256 of `activity,graph`. */
-const FOLDER = '6/gbb13a/';
+const FOLDER = '8/gbb13a/';
 const USERS = ['alice', 'bob', 'carol'];
 
 /** Polls with real timers: gzip runs outside the fake clock. */
@@ -178,7 +178,7 @@ function device(w: World, writer: string, options: DeviceOptions = {}) {
       budget: options.budget ?? Infinity,
       content: options.content,
       expiryMs: 30 * DAY_MS,
-      sealer: options.sealer,
+      sealer: options.sealer ?? UNSEALED,
       limits: options.limits,
       schedule: options.schedule,
       verifyMark: options.verifyMark ?? crawler.verifyMark,
@@ -2047,10 +2047,9 @@ describe('saved index folder', () => {
     }
   });
 
-  it('seals every file under its own path, and a device without the key neither reads nor overwrites it', async () => {
+  it('seals every file under the key of its path: another device of the user opens it, another key neither reads nor overwrites it', async () => {
     const w = world();
-    const key = new Uint8Array(32).fill(7);
-    const a = device(w, 'wa', { sealer: createIndexSealer(key) });
+    const a = device(w, 'wa', { sealer: createIndexSealer(pathKeys(7)) });
     await a.sync();
     await a.flush();
     w.network.putJson('bob', postPath(HOUR_MS / 2), { text: 'bob new' });
@@ -2059,25 +2058,23 @@ describe('saved index folder', () => {
     const sealedHot = (await w.files.read(hotPath(FOLDER))) ?? new Uint8Array();
     await expect(decodeIndexFile(sealedHot)).rejects.toMatchObject({ code: 'malformed' });
 
-    const b = device(w, 'wb', { sealer: createIndexSealer(key) });
+    // Another device of the user derives the same key for each path.
+    const b = device(w, 'wb', { sealer: createIndexSealer(pathKeys(7)) });
     expect(await b.load()).toMatchObject({ applied: 2, refused: 0 });
     expect(await everything(b.store)).toEqual(await everything(a.store));
 
-    const plain = device(w, 'wp', { limits: { deltaFoldBytes: 0 } });
-    expect(await plain.load()).toMatchObject({ applied: 0, refused: 2 });
-    await plain.sync();
-    expect(await plain.flush()).toBe('delta');
+    const other = device(w, 'wo', { sealer: createIndexSealer(pathKeys(8)), limits: { deltaFoldBytes: 0 } });
+    expect(await other.load()).toMatchObject({ applied: 0, refused: 2 });
+    await other.sync();
+    expect(await other.flush()).toBe('delta');
     expect(await w.files.read(hotPath(FOLDER))).toEqual(sealedHot);
-
-    const other = device(w, 'wo', { sealer: createIndexSealer(new Uint8Array(32).fill(8)) });
-    expect(await other.load()).toMatchObject({ applied: 0, refused: 3 });
 
     // A file moved to another path, and a corrupted one, do not open.
     await w.files.write(deltaPath(FOLDER, 'moved'), sealedHot);
     const delta = (await w.files.read(deltaPath(FOLDER, 'wa'))) ?? new Uint8Array();
     delta[delta.length - 1] ^= 1;
     await w.files.write(deltaPath(FOLDER, 'wa'), delta);
-    const c = device(w, 'wc', { sealer: createIndexSealer(key) });
+    const c = device(w, 'wc', { sealer: createIndexSealer(pathKeys(7)) });
     expect(await c.load()).toMatchObject({ applied: 1, refused: 3 });
   });
 
@@ -2280,7 +2277,7 @@ function runtimeDevice(
     domain: savedDomain,
     now: () => time.clock.now,
     schedule: time.schedule,
-    options: { savedIndex: true, ...options },
+    options: { savedIndex: UNSEALED, ...options },
     onSavedLeaves,
   });
   const synced = () => until(() => runtime.status().lastSyncAt !== null && runtime.status().state === 'idle', 'a sync');
@@ -2436,7 +2433,7 @@ describe('saved index in the runtime', () => {
       schedule: timerSchedule,
       hops: 2,
       windowDays: 30,
-      options: { savedIndex: true, saveMinIntervalMs: 0, savedBudgetBytes: DEFAULT_RUNTIME_OPTIONS.savedBudgetBytes },
+      options: { savedIndex: UNSEALED, saveMinIntervalMs: 0, savedBudgetBytes: DEFAULT_RUNTIME_OPTIONS.savedBudgetBytes },
       announce: () => undefined,
       heard: () => Promise.resolve(),
       log: () => undefined,
@@ -3876,7 +3873,7 @@ describe('saved index kept by another writer', () => {
         return bytes;
       },
     };
-    const b = runtimeDevice(w, { indexerLock: true, sealer });
+    const b = runtimeDevice(w, { indexerLock: true, savedIndex: sealer });
     const held = await w.files.lock(INDEXER_LOCK, 60);
     b.runtime.start('alice');
     const status = () => b.runtime.status();

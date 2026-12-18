@@ -21,6 +21,7 @@ import { FakeNetwork, isMarkCheck } from './fakeNetwork.ts';
 import type { Entry } from './indexer.types.ts';
 import { encodeIndexFile } from './indexFile.ts';
 import { createMemoryStore } from './memoryStore.ts';
+import { UNSEALED } from './runtime.fixtures.ts';
 import { createSavedIndex } from './savedIndex.ts';
 import { folderOf, hotPath } from './savedIndex.layout.ts';
 import { scopeId } from './store.helpers.ts';
@@ -385,6 +386,7 @@ describe('operations racing over one homeserver', () => {
       windowDays: 30,
       budget: Infinity,
       expiryMs: DAY_MS,
+      sealer: UNSEALED,
       verifyMark: crawler.verifyMark,
       onChange: () => undefined,
     }).load();
@@ -452,6 +454,7 @@ describe('operations racing over one homeserver', () => {
       windowDays: 30,
       budget: Infinity,
       expiryMs: DAY_MS,
+      sealer: UNSEALED,
       verifyMark: crawler.verifyMark,
       onChange: () => undefined,
     }).load();
