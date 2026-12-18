@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Breaking: every saved index file is sealed, and the format moves to version 8 (folder `8/`). The runtime option `savedIndex` takes the sealer, `null` for no saved index, in place of a boolean and the optional `sealer`; `SavedIndexParams.sealer` is required. Before, a host chose whether to seal, and a reader could not tell from the folder what its files were. Version 7 is skipped: unreleased builds used it for plain files.
 - Breaking: `createIndexSealer(keyOf)` takes the key of each file's path, `(path) => Promise<CryptoKey>`, such as the Pubky SDK's `deriveCryptoKeyForPath` of the file's full storage path, in place of one secret it split per path with HKDF. The path is also bound as AES-GCM additional data. A second writer needs only the user's grant with `e` on the folder and the file's path to derive the same key, and keys can stay non-extractable.
