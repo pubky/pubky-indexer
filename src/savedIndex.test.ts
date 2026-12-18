@@ -4076,14 +4076,18 @@ describe('saved index leaves of another writer', () => {
   const leavesIn = (model: IndexFileModel<Post>) =>
     model.runs.filter(({ group }) => group !== GRAPH && group !== ACTIVITY);
 
-  it('carries a leaf run through a fold of the whole index unchanged, its author no member', async () => {
+  it('carries a leaf run through a fold of the whole index unchanged, its author no member, unless found elsewhere', async () => {
     const w = world();
+    w.network.addHomeserver('hs2');
+    w.network.addUser('dave', 'hs1').addUser('erin', 'hs2');
     const peer = device(w, 'other');
     await peer.sync();
     expect(await peer.flush()).toBe('folded');
     const hot = await decoded(w.files, hotPath(FOLDER));
     const leaf = leafOf(hot, 'dave', `${ACTIVITY}:0034`);
-    await w.files.write(hotPath(FOLDER), await encodeIndexFile({ ...hot, runs: [...hot.runs, leaf] }));
+    // On hs1, where this device does not find erin: nothing shows it was read from her homeserver.
+    const elsewhere = leafOf(hot, 'erin', `${ACTIVITY}:0035`);
+    await w.files.write(hotPath(FOLDER), await encodeIndexFile({ ...hot, runs: [...hot.runs, leaf, elsewhere] }));
 
     const b = device(w, 'wb', { limits: { deltaFoldBytes: 0 } });
     await b.sync();
@@ -4098,6 +4102,7 @@ describe('saved index leaves of another writer', () => {
 
   it('moves the leaves of `hot` and of a delta into their authors’ packs, and names the delta folded', async () => {
     const w = world({ alice: 2, bob: 3, carol: 4 }, 8);
+    w.network.addUser('dave', 'hs1').addUser('erin', 'hs1');
     const a = device(w, 'wa', { limits: PACKED });
     await a.sync();
     expect(await a.flush()).toBe('folded');
